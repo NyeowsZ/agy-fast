@@ -51,7 +51,7 @@ async function withFixture(run: (fixture: InstallerFixture) => Promise<void>): P
 
 test("piped install never executes a workspace-local decoy installer", posixOnly, async () => {
   await withFixture(async ({ project, env }) => {
-    await fs.writeFile(path.join(project, "plugin.json"), JSON.stringify({ name: "agy-fast" }));
+    await fs.writeFile(path.join(project, "plugin.json"), JSON.stringify({ name: "agy-fast-nyeowsz" }));
     await fs.writeFile(path.join(project, "scripts", "install.mjs"), 'console.log("DECOY_EXECUTED");\n');
     const source = await fs.readFile(INSTALL_SH, "utf8");
     const res = spawnSync("sh", ["-s"], {
@@ -69,7 +69,7 @@ test("piped install never executes a workspace-local decoy installer", posixOnly
 test("explicit local shell install resolves its own directory from another cwd", posixOnly, async () => {
   await withFixture(async ({ project, repo, env }) => {
     await fs.copyFile(INSTALL_SH, path.join(repo, "install.sh"));
-    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast" }));
+    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast-nyeowsz" }));
     await fs.writeFile(
       path.join(repo, "scripts", "install.mjs"),
       'console.log("LOCAL_INSTALLER", process.argv.slice(2).join(" "));\n',
@@ -101,7 +101,7 @@ test("explicit local shell install rejects another plugin's manifest", posixOnly
 test("explicit and installed shell invocations forward mcp and mcp-config without injecting install", posixOnly, async () => {
   await withFixture(async ({ project, repo, env }) => {
     await fs.copyFile(INSTALL_SH, path.join(repo, "install.sh"));
-    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast" }));
+    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast-nyeowsz" }));
     await fs.writeFile(
       path.join(repo, "scripts", "install.mjs"),
       "console.log(JSON.stringify(process.argv.slice(2)));\n",
@@ -142,7 +142,7 @@ test("explicit and installed shell invocations forward mcp and mcp-config withou
     assert.deepEqual(JSON.parse(flagRes.stdout), ["install", "--project", project]);
 
     // Installed target fallback when piped without a local checkout
-    const installedScripts = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast", "scripts");
+    const installedScripts = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast-nyeowsz", "scripts");
     await fs.mkdir(installedScripts, { recursive: true });
     await fs.writeFile(
       path.join(installedScripts, "install.mjs"),
@@ -290,7 +290,7 @@ test("piped install rejects dash-prefixed AGY_FAST_REPO before invoking git and 
 test("shell installer handles unset or empty HOME safely under set -eu", posixOnly, async () => {
   await withFixture(async ({ tmp, project, repo, env }) => {
     await fs.copyFile(INSTALL_SH, path.join(repo, "install.sh"));
-    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast" }));
+    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast-nyeowsz" }));
     await fs.writeFile(
       path.join(repo, "scripts", "install.mjs"),
       "console.log(JSON.stringify(process.argv.slice(2)));\n",
@@ -421,14 +421,14 @@ test("install.ps1 keeps value-flag parity with install.sh and detects subcommand
 
   await withFixture(async ({ tmp, project, repo, env }) => {
     await fs.copyFile(INSTALL_PS1, path.join(repo, "install.ps1"));
-    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast" }), "utf8");
+    await fs.writeFile(path.join(repo, "plugin.json"), JSON.stringify({ name: "agy-fast-nyeowsz" }), "utf8");
     await fs.writeFile(
       path.join(repo, "scripts", "install.mjs"),
       "console.log(JSON.stringify(process.argv.slice(2)));\n",
       "utf8",
     );
 
-    const installedScripts = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast", "scripts");
+    const installedScripts = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast-nyeowsz", "scripts");
     await fs.mkdir(installedScripts, { recursive: true });
     await fs.writeFile(
       path.join(installedScripts, "install.mjs"),

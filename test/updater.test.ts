@@ -227,8 +227,8 @@ describe("auto-updater", () => {
 
   it("auto-updates a copied install atomically, emits one-shot SessionStart notice, and respects notify/off modes", async () => {
     const fakeHome = path.join(rootTmp, "home-copied");
-    const pluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const envBase: NodeJS.ProcessEnv = {
@@ -321,7 +321,7 @@ describe("auto-updater", () => {
 
   it("protects symlinks, dirty git clones, concurrent locks, and rejects broken staged releases", async () => {
     const fakeHome = path.join(rootTmp, "home-guards");
-    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast");
+    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast-nyeowsz");
     const envBase: NodeJS.ProcessEnv = {
       ...process.env,
       HOME: fakeHome,
@@ -334,7 +334,7 @@ describe("auto-updater", () => {
     // 1. Symlink install is never overwritten
     const realTarget = path.join(rootTmp, "dev-real");
     await copyRuntimeFixture(realTarget, "0.2.0", "dev-0.2.0");
-    const linkDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast");
+    const linkDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(linkDir), { recursive: true });
     await fs.symlink(realTarget, linkDir, process.platform === "win32" ? "junction" : "dir");
     const linkRes = await runPluginUpdate({ pluginDir: linkDir, background: true, env: envBase });
@@ -344,14 +344,14 @@ describe("auto-updater", () => {
 
     // 2. Clean git-clone inside plugins/agy-fast auto-updates cleanly; dirty clone is protected
     const cloneHome = path.join(rootTmp, "home-gitclone");
-    const cloneDir = path.join(cloneHome, ".gemini", "config", "plugins", "agy-fast");
+    const cloneDir = path.join(cloneHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(cloneDir), { recursive: true });
     git(path.dirname(cloneDir), ["clone", "--branch", "v0.2.0", originRepoUrl, cloneDir]);
     const cloneEnv: NodeJS.ProcessEnv = {
       ...envBase,
       HOME: cloneHome,
       USERPROFILE: cloneHome,
-      AGY_FAST_CACHE_DIR: path.join(cloneHome, ".gemini", "cache", "agy-fast"),
+      AGY_FAST_CACHE_DIR: path.join(cloneHome, ".gemini", "cache", "agy-fast-nyeowsz"),
     };
 
     // Dirty tree -> notify only
@@ -414,8 +414,8 @@ describe("auto-updater", () => {
 
   it("supports 'scripts/install.mjs config' and 'scripts/install.mjs update --check / update'", async () => {
     const cliHome = path.join(rootTmp, "home-cli");
-    const pluginDir = path.join(cliHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(cliHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(cliHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(cliHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const env: NodeJS.ProcessEnv = {
@@ -446,7 +446,7 @@ describe("auto-updater", () => {
     // Global update (without --target) also syncs any discovered T3 Code ACP profile
     const t3ProfileRoot = path.join(cliHome, ".t3", "userdata", "providers", "antigravity", "abcd1234");
     await fs.mkdir(path.join(t3ProfileRoot, "config"), { recursive: true });
-    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast");
+    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast-nyeowsz");
 
     const applyOut = execFileSync(
       process.execPath,
@@ -477,7 +477,7 @@ describe("auto-updater", () => {
     git(untaggedWork, ["commit", "-m", "main v0.2.0"]);
     git(untaggedWork, ["push", "origin", "main"]);
 
-    const downgradePlugin = path.join(rootTmp, "downgrade-guard", "plugins", "agy-fast");
+    const downgradePlugin = path.join(rootTmp, "downgrade-guard", "plugins", "agy-fast-nyeowsz");
     await copyRuntimeFixture(downgradePlugin, "0.3.0", "installed-0.3.0");
     const dgRes = await runPluginUpdate({
       pluginDir: downgradePlugin,
@@ -489,7 +489,7 @@ describe("auto-updater", () => {
     assert.equal(await readInstalledVersion(downgradePlugin), "0.3.0");
     assert.match(await fs.readFile(path.join(downgradePlugin, "rules", "AGENTS.md"), "utf8"), /marker:installed-0\.3\.0/);
 
-    const sameVerPlugin = path.join(rootTmp, "samever-guard", "plugins", "agy-fast");
+    const sameVerPlugin = path.join(rootTmp, "samever-guard", "plugins", "agy-fast-nyeowsz");
     await copyRuntimeFixture(sameVerPlugin, "0.2.0", "installed-0.2.0");
     const svRes = await runPluginUpdate({
       pluginDir: sameVerPlugin,
@@ -537,7 +537,7 @@ describe("auto-updater", () => {
     assert.equal((await fs.readdir(path.join(partialPlugin, "dist"))).some((n) => n.includes(".agy-tmp.")), false);
 
     // 3. git-clone honors --repo override (fetching from verified stagingDir even if origin is broken)
-    const overrideCloneDir = path.join(rootTmp, "override-home", ".gemini", "config", "plugins", "agy-fast");
+    const overrideCloneDir = path.join(rootTmp, "override-home", ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(overrideCloneDir), { recursive: true });
     git(path.dirname(overrideCloneDir), ["clone", "--branch", "v0.2.0", originRepoUrl, overrideCloneDir]);
     git(overrideCloneDir, ["remote", "set-url", "origin", "file:///nonexistent-agy-fast-origin.git"]);
@@ -599,7 +599,7 @@ describe("auto-updater", () => {
       "---\ntrigger: always_on\n---\n# Personal local rule\n",
     );
 
-    const localGitDir = path.join(rootTmp, "local-git-home", ".gemini", "config", "plugins", "agy-fast");
+    const localGitDir = path.join(rootTmp, "local-git-home", ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(localGitDir), { recursive: true });
     git(path.dirname(localGitDir), ["clone", "--branch", "v0.2.0", originRepoUrl, localGitDir]);
     await fs.writeFile(
@@ -999,8 +999,8 @@ rl.on("line", (line) => {
 
   it("supports skip/clear version, compact tailored notices, main-channel notify, and clears stale available* on post-clone up-to-date", async () => {
     const fakeHome = path.join(rootTmp, "home-skip-notices");
-    const pluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const envBase: NodeJS.ProcessEnv = {
@@ -1129,8 +1129,8 @@ rl.on("line", (line) => {
 
   it("hardens updater CLI flags/JSON errors, prefers repoUpdater for --skip-version, syncs ACP/tool-loading on up-to-date --prompt, and renders doctor state accurately", async () => {
     const cliHome = path.join(rootTmp, "home-prompt-cli");
-    const pluginDir = path.join(cliHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(cliHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(cliHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(cliHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const env: NodeJS.ProcessEnv = {
@@ -1225,7 +1225,7 @@ rl.on("line", (line) => {
     // 4. P1-1: update --prompt when already up-to-date STILL applies --tool-loading AND syncs T3 Code ACP isolated profile
     const t3ProfileRoot = path.join(cliHome, ".t3", "userdata", "providers", "antigravity", "sync1234");
     await fs.mkdir(path.join(t3ProfileRoot, "config"), { recursive: true });
-    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast");
+    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast-nyeowsz");
 
     const upToDatePromptOut = execFileSync(
       process.execPath,
@@ -1460,7 +1460,7 @@ rl.on("line", (line) => {
   });
 
   it("treats copied installs inside plugins/agy-fast with src/ as copied instead of dev-source", async () => {
-    const pluginWithSrc = path.join(rootTmp, "profile", "plugins", "agy-fast");
+    const pluginWithSrc = path.join(rootTmp, "profile", "plugins", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginWithSrc, "0.2.0", "plugin-with-src");
     await fs.mkdir(path.join(pluginWithSrc, "src"), { recursive: true });
     await fs.writeFile(path.join(pluginWithSrc, "src", "dummy.ts"), "export {};\n", "utf8");
@@ -1478,7 +1478,7 @@ rl.on("line", (line) => {
     await fs.writeFile(path.join(outsideWithSrc, "src", "dummy.ts"), "export {};\n", "utf8");
     assert.equal(await detectInstallKind(outsideWithSrc), "dev-source");
 
-    const linkedPluginDir = path.join(rootTmp, "profile-link", "plugins", "agy-fast");
+    const linkedPluginDir = path.join(rootTmp, "profile-link", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(linkedPluginDir), { recursive: true });
     await fs.symlink(outsideWithSrc, linkedPluginDir, process.platform === "win32" ? "junction" : "dir");
     assert.equal(await detectInstallKind(linkedPluginDir), "symlink");
@@ -1486,11 +1486,11 @@ rl.on("line", (line) => {
 
   it("isolates update-state and locks per pluginDir across primary, GEMINI_HOME, and --target installs without splitting config.json", async () => {
     const fakeHome = path.join(rootTmp, "home-multi-install");
-    const primaryPluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast");
+    const primaryPluginDir = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     const isoGeminiHome = path.join(rootTmp, "isolated-gemini-home");
-    const isoPluginDir = path.join(isoGeminiHome, "config", "plugins", "agy-fast");
-    const projectPluginDir = path.join(rootTmp, "proj-repo", ".agents", "plugins", "agy-fast");
-    const sharedCacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast");
+    const isoPluginDir = path.join(isoGeminiHome, "config", "plugins", "agy-fast-nyeowsz");
+    const projectPluginDir = path.join(rootTmp, "proj-repo", ".agents", "plugins", "agy-fast-nyeowsz");
+    const sharedCacheDir = path.join(fakeHome, ".gemini", "cache", "agy-fast-nyeowsz");
 
     await copyRuntimeFixture(primaryPluginDir, "0.2.0", "release-0.2.0");
     await copyRuntimeFixture(isoPluginDir, "0.2.0", "release-0.2.0");
@@ -1601,7 +1601,7 @@ rl.on("line", (line) => {
     assert.doesNotMatch(isoDoctorOut, /not checked yet/);
 
     // 4. Symlinked isolated GEMINI_HOME profile pointing to primary shares primary's canonical stateFile
-    const linkedGeminiPluginDir = path.join(rootTmp, "linked-gemini-home", "config", "plugins", "agy-fast");
+    const linkedGeminiPluginDir = path.join(rootTmp, "linked-gemini-home", "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.dirname(linkedGeminiPluginDir), { recursive: true });
     await fs.symlink(
       primaryPluginDir,
@@ -1718,8 +1718,8 @@ rl.on("line", (line) => {
     git(hijackWork, ["push", "origin", "main", "--tags"]);
     const legitCommit = git(hijackWork, ["rev-parse", "HEAD"]).trim();
 
-    const targetPlugin = path.join(rootTmp, "hijack-home", ".gemini", "config", "plugins", "agy-fast");
-    const targetCache = path.join(rootTmp, "hijack-home", ".gemini", "cache", "agy-fast");
+    const targetPlugin = path.join(rootTmp, "hijack-home", ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const targetCache = path.join(rootTmp, "hijack-home", ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(targetPlugin, "0.2.0", "installed-0.2.0");
     const hijackEnv: NodeJS.ProcessEnv = {
       ...process.env,
@@ -1831,13 +1831,13 @@ rl.on("line", (line) => {
     const untaggedCommit = git(untaggedWork, ["rev-parse", "HEAD"]).trim();
 
     const untaggedHome = path.join(rootTmp, "hijack-untagged-home");
-    const untaggedPlugin = path.join(untaggedHome, ".gemini", "config", "plugins", "agy-fast");
+    const untaggedPlugin = path.join(untaggedHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await copyRuntimeFixture(untaggedPlugin, "0.2.0", "installed-0.2.0");
     const untaggedEnv: NodeJS.ProcessEnv = {
       ...hijackEnv,
       HOME: untaggedHome,
       USERPROFILE: untaggedHome,
-      AGY_FAST_CACHE_DIR: path.join(untaggedHome, ".gemini", "cache", "agy-fast"),
+      AGY_FAST_CACHE_DIR: path.join(untaggedHome, ".gemini", "cache", "agy-fast-nyeowsz"),
       AGY_FAST_REPO: untaggedRepoUrl,
     };
 
@@ -1895,7 +1895,7 @@ rl.on("line", (line) => {
 
     // Valid checksums pass end-to-end even when host git config sets core.autocrlf=true (Windows default)
     const crlfHome = path.join(rootTmp, "hijack-valid-home");
-    const validTargetPlugin = path.join(crlfHome, ".gemini", "config", "plugins", "agy-fast");
+    const validTargetPlugin = path.join(crlfHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     const crlfGitConfig = path.join(crlfHome, ".gitconfig");
     await copyRuntimeFixture(validTargetPlugin, "0.2.0", "installed-0.2.0");
     await fs.writeFile(crlfGitConfig, "[safe]\n\tdirectory = *\n[core]\n\tautocrlf = true\n", "utf8");
@@ -1904,7 +1904,7 @@ rl.on("line", (line) => {
       HOME: crlfHome,
       USERPROFILE: crlfHome,
       GIT_CONFIG_GLOBAL: crlfGitConfig,
-      AGY_FAST_CACHE_DIR: path.join(crlfHome, ".gemini", "cache", "agy-fast"),
+      AGY_FAST_CACHE_DIR: path.join(crlfHome, ".gemini", "cache", "agy-fast-nyeowsz"),
     };
     // Confirm a plain git clone under crlfEnv really converts LF -> CRLF, proving our -c override is exercised
     const controlClone = path.join(rootTmp, "crlf-control-clone");
@@ -1939,13 +1939,13 @@ rl.on("line", (line) => {
 
     // Also verify legacy v0.3.3 already-applied state (unpeeled tag object SHA in lastAppliedCommit) migrates cleanly
     const legacyAppliedHome = path.join(rootTmp, "hijack-legacy-applied-home");
-    const legacyAppliedPlugin = path.join(legacyAppliedHome, ".gemini", "config", "plugins", "agy-fast");
+    const legacyAppliedPlugin = path.join(legacyAppliedHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     await copyRuntimeFixture(legacyAppliedPlugin, "0.5.0", "installed-0.5.0");
     const legacyAppliedEnv: NodeJS.ProcessEnv = {
       ...hijackEnv,
       HOME: legacyAppliedHome,
       USERPROFILE: legacyAppliedHome,
-      AGY_FAST_CACHE_DIR: path.join(legacyAppliedHome, ".gemini", "cache", "agy-fast"),
+      AGY_FAST_CACHE_DIR: path.join(legacyAppliedHome, ".gemini", "cache", "agy-fast-nyeowsz"),
     };
     await writeUpdateState(
       {
@@ -1984,8 +1984,8 @@ rl.on("line", (line) => {
 
   it("accepts --flag=value in dist/updater.mjs while strictly rejecting empty, leading-dash, and control-char values as JSON errors", async () => {
     const eqHome = path.join(rootTmp, "home-eq-flags");
-    const pluginDir = path.join(eqHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(eqHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(eqHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(eqHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const env: NodeJS.ProcessEnv = {
@@ -2076,8 +2076,8 @@ rl.on("line", (line) => {
 
   it("upgrades bare-node copied installs to resolved absolute nodePath and heals up-to-date legacy installs", async () => {
     const npHome = await fs.mkdtemp(path.join(rootTmp, "home-nodepath-upd-"));
-    const pluginDir = path.join(npHome, ".gemini", "config", "plugins", "agy-fast");
-    const cacheDir = path.join(npHome, ".gemini", "cache", "agy-fast");
+    const pluginDir = path.join(npHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+    const cacheDir = path.join(npHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await copyRuntimeFixture(pluginDir, "0.2.0", "release-0.2.0");
 
     const env: NodeJS.ProcessEnv = {
@@ -2096,9 +2096,9 @@ rl.on("line", (line) => {
     ) as { mcpServers: { fast: { command: string } } };
     const beforeHooks = JSON.parse(
       await fs.readFile(path.join(pluginDir, "hooks.json"), "utf8"),
-    ) as { "agy-fast-snapshot": { SessionStart: Array<{ command: string }> } };
+    ) as { "agy-fast-nyeowsz-snapshot": { SessionStart: Array<{ command: string }> } };
     assert.equal(beforeMcp.mcpServers.fast.command, "node");
-    assert.match(beforeHooks["agy-fast-snapshot"].SessionStart[0]!.command, /^node -e /);
+    assert.match(beforeHooks["agy-fast-nyeowsz-snapshot"].SessionStart[0]!.command, /^node -e /);
 
     // 1. runPluginUpdate upgrades bare "node" to resolved absolute Node executable
     const updRes = await runPluginUpdate({
@@ -2113,10 +2113,10 @@ rl.on("line", (line) => {
     ) as { mcpServers: { fast: { command: string } } };
     const afterHooks = JSON.parse(
       await fs.readFile(path.join(pluginDir, "hooks.json"), "utf8"),
-    ) as { "agy-fast-snapshot": { SessionStart: Array<{ command: string }> } };
+    ) as { "agy-fast-nyeowsz-snapshot": { SessionStart: Array<{ command: string }> } };
     assert.notEqual(afterMcp.mcpServers.fast.command, "node");
     assert.ok(path.isAbsolute(afterMcp.mcpServers.fast.command));
-    assert.equal(afterHooks["agy-fast-snapshot"].SessionStart[0]!.command.startsWith("node "), false);
+    assert.equal(afterHooks["agy-fast-nyeowsz-snapshot"].SessionStart[0]!.command.startsWith("node "), false);
 
     // 2. Reverting mcp_config.json + hooks.json back to bare "node" on an already up-to-date
     //    install is healed automatically by `scripts/install.mjs update`
@@ -2289,8 +2289,8 @@ rl.on("line", (line) => {
 
     const makeSubEnv = async (name: string, extra: NodeJS.ProcessEnv = {}) => {
       const subHome = path.join(rootTmp, `failclosed-${name}`);
-      const pluginDir = path.join(subHome, ".gemini", "config", "plugins", "agy-fast");
-      const cacheDir = path.join(subHome, ".gemini", "cache", "agy-fast");
+      const pluginDir = path.join(subHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
+      const cacheDir = path.join(subHome, ".gemini", "cache", "agy-fast-nyeowsz");
       await copyRuntimeFixture(pluginDir, "0.2.0", `installed-${name}`);
       const env: NodeJS.ProcessEnv = {
         ...process.env,
@@ -2545,7 +2545,7 @@ rl.on("line", (line) => {
 
   it("preserves lazy mcp_config.json when auto-updating copied isolated ACP profiles and migrates POSIX symlinked ACP profiles on update (#185)", async () => {
     const acpHome = path.join(rootTmp, "acp-auto-update-home");
-    const primaryPluginDir = path.join(acpHome, ".gemini", "config", "plugins", "agy-fast");
+    const primaryPluginDir = path.join(acpHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     const t3ProfileRoot = path.join(
       acpHome,
       ".t3",
@@ -2554,7 +2554,7 @@ rl.on("line", (line) => {
       "antigravity",
       "acpauto12345678",
     );
-    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast");
+    const t3PluginDir = path.join(t3ProfileRoot, "config", "plugins", "agy-fast-nyeowsz");
     await fs.mkdir(path.join(t3ProfileRoot, "antigravity-acp"), { recursive: true });
     await copyRuntimeFixture(primaryPluginDir, "0.2.0", "primary-0.2.0");
     await copyRuntimeFixture(t3PluginDir, "0.2.0", "t3-0.2.0");
@@ -2622,7 +2622,7 @@ rl.on("line", (line) => {
 
     // 3. Cross-PR (#254 + #257): isolated ACP auto-update with persisted custom tools preserves
     //    BOTH lazy mode (no mcpServers.fast.tools) AND --tools args, and infers preset toolProfile.
-    const cfgDir = path.join(acpHome, ".gemini", "cache", "agy-fast");
+    const cfgDir = path.join(acpHome, ".gemini", "cache", "agy-fast-nyeowsz");
     await fs.mkdir(cfgDir, { recursive: true });
     await fs.writeFile(
       path.join(cfgDir, "config.json"),

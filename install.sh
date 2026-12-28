@@ -10,8 +10,8 @@ set -eu
 # Remote usage:
 #   curl -fsSL https://raw.githubusercontent.com/INK-Q/agy-fast/main/install.sh | sh
 
-PLUGIN_NAME="agy-fast"
-DEFAULT_REPO="https://github.com/INK-Q/agy-fast.git"
+PLUGIN_NAME="agy-fast-nyeowsz"
+DEFAULT_REPO="https://github.com/NyeowsZ/agy-fast.git"
 if [ -n "${HOME:-}" ]; then
   DEFAULT_TARGET="${HOME}/.gemini/config/plugins/${PLUGIN_NAME}"
 else
@@ -104,7 +104,7 @@ esac
 if [ -n "$SCRIPT_DIR" ] &&
    [ -f "${SCRIPT_DIR}/plugin.json" ] &&
    [ -f "${SCRIPT_DIR}/scripts/install.mjs" ] &&
-   "${NODE_BIN}" -e 'const fs = require("node:fs"); try { if (JSON.parse(fs.readFileSync(process.argv[1], "utf8")).name !== "agy-fast") process.exit(1); } catch { process.exit(1); }' "${SCRIPT_DIR}/plugin.json"; then
+   "${NODE_BIN}" -e 'const fs = require("node:fs"); try { if (JSON.parse(fs.readFileSync(process.argv[1], "utf8")).name !== "agy-fast-nyeowsz") process.exit(1); } catch { process.exit(1); }' "${SCRIPT_DIR}/plugin.json"; then
   if [ "${HAS_SUBCMD}" -eq 1 ]; then
     exec "${NODE_BIN}" "${SCRIPT_DIR}/scripts/install.mjs" "$@"
   else

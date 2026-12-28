@@ -33,7 +33,7 @@ async function setupInstalledHome(prefix: string): Promise<{
     env,
     encoding: "utf8",
   });
-  const pluginDir = path.join(homeDir, ".gemini", "config", "plugins", "agy-fast");
+  const pluginDir = path.join(homeDir, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
   return { homeDir, pluginDir, env };
 }
 

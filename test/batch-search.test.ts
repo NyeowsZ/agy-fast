@@ -50,9 +50,9 @@ describe("batch_search", () => {
           ],
         }, { forceNodeFallback });
         const sections = text.split("\n\n");
-        assert.match(sections[0]!, /a\.ts: 75 matching lines/);
+        assert.match(sections[0]!, /a\.ts \(75L\): 75 matching lines/);
         assert.match(sections[0]!, /truncated; showing 1 files/);
-        assert.equal(sections[1]!.split("\n").at(-1), "b.tsx");
+        assert.equal(sections[1]!.split("\n").at(-1), "b.tsx (1L)");
         assert.match(sections[2]!, /\(no matches\)/);
         assert.match(sections[3]!, /\(no matches\)/);
       } finally {
@@ -87,17 +87,17 @@ describe("batch_search", () => {
         }, { forceNodeFallback });
         const sections = text.split("\n\n");
         assert.deepEqual(sections[0]!.split("\n").slice(1), [
-          "a.ts", "  1- before", "  2: start one", "  3: end", "  4- after",
+          "a.ts (4L)", "  1- before", "  2: start one", "  3: end", "  4- after",
         ]);
         assert.match(sections[1]!, /2: start one\n\.\.\. \[truncated/);
-        assert.equal(sections[2]!.split("\n").at(-1), "a.ts");
-        assert.match(sections[3]!, /b\.ts: 2 matches/);
-        assert.match(sections[4]!, /a\.ts: 1 matches/);
+        assert.equal(sections[2]!.split("\n").at(-1), "a.ts (4L)");
+        assert.match(sections[3]!, /b\.ts \(1L\): 2 matches/);
+        assert.match(sections[4]!, /a\.ts \(4L\): 1 matches/);
         assert.match(sections[5]!, /\(no matches\)/);
-        assert.equal(sections[6]!.split("\n").at(-1), "a.ts");
+        assert.equal(sections[6]!.split("\n").at(-1), "a.ts (4L)");
         assert.match(sections[7]!, /\(no matches\)/);
-        assert.match(sections[8]!, /a\.ts: 4 matches/);
-        assert.match(sections[9]!, /emoji\.ts: 1 matches/);
+        assert.match(sections[8]!, /a\.ts \(4L\): 4 matches/);
+        assert.match(sections[9]!, /emoji\.ts \(1L\): 1 matches/);
       } finally {
         await fs.rm(cwd, { recursive: true, force: true });
       }
@@ -122,11 +122,11 @@ describe("batch_search", () => {
         ],
       });
       const sections = text.split("\n\n");
-      assert.deepEqual(sections[0]!.split("\n").slice(1), ["mcpserv.ts", "mcp-server.ts"]);
-      assert.equal(sections[1]!.split("\n")[1], "mcpserv.ts");
+      assert.deepEqual(sections[0]!.split("\n").slice(1), ["mcpserv.ts (0L)", "mcp-server.ts (0L)"]);
+      assert.equal(sections[1]!.split("\n")[1], "mcpserv.ts (0L)");
       assert.match(sections[1]!, /truncated; showing 1 files/);
-      assert.equal(sections[2]!.split("\n")[1], "mcpserv.ts");
-      assert.deepEqual(sections[3]!.split("\n").slice(1), ["mcp-server.ts", "mcpserv.ts"]);
+      assert.equal(sections[2]!.split("\n")[1], "mcpserv.ts (0L)");
+      assert.deepEqual(sections[3]!.split("\n").slice(1), ["mcp-server.ts (0L)", "mcpserv.ts (0L)"]);
     } finally {
       await fs.rm(cwd, { recursive: true, force: true });
     }
@@ -164,9 +164,9 @@ describe("batch_search", () => {
       const sections = fuzzyRes.text.split("\n\n");
       assert.match(sections[0]!, /src\/tools\/batch-search\.ts/);
       assert.deepEqual(sections[1]!.split("\n").slice(1), [
-        "a_serv.ts",
-        "s_xx_serv.ts",
-        "s_xx_e_r_v.ts",
+        "a_serv.ts (0L)",
+        "s_xx_serv.ts (0L)",
+        "s_xx_e_r_v.ts (0L)",
       ]);
     } finally {
       await fs.rm(cwd, { recursive: true, force: true });
@@ -711,25 +711,25 @@ describe("batch_search", () => {
     // d0 holds f00, f04, f08, ...; two matches per file, so 7 matches end
     // after the first match of the fourth file.
     const expected = [
-      "d0/f00.txt",
+      "d0/f00.txt (5L)",
       "  1- pre",
       "  2: MANY_NEEDLE one",
       "  3- mid",
       "  4: MANY_NEEDLE two",
       "  5- post",
-      "d0/f04.txt",
+      "d0/f04.txt (5L)",
       "  1- pre",
       "  2: MANY_NEEDLE one",
       "  3- mid",
       "  4: MANY_NEEDLE two",
       "  5- post",
-      "d0/f08.txt",
+      "d0/f08.txt (5L)",
       "  1- pre",
       "  2: MANY_NEEDLE one",
       "  3- mid",
       "  4: MANY_NEEDLE two",
       "  5- post",
-      "d0/f12.txt",
+      "d0/f12.txt (5L)",
       "  1- pre",
       "  2: MANY_NEEDLE one",
       "  3- mid",
@@ -755,13 +755,13 @@ describe("batch_search", () => {
       { forceNodeFallback: true },
     );
     const multilineExpected = [
-      "d0/f00.txt",
+      "d0/f00.txt (5L)",
       "  2: MANY_NEEDLE one",
       "  3: mid",
-      "d0/f04.txt",
+      "d0/f04.txt (5L)",
       "  2: MANY_NEEDLE one",
       "  3: mid",
-      "d0/f08.txt",
+      "d0/f08.txt (5L)",
       "  2: MANY_NEEDLE one",
       "... [truncated at 5 matches]",
     ].join("\n");
@@ -1312,7 +1312,7 @@ describe("batch_search", () => {
       );
       assert.ok(rgFour.text.length <= 1200, `Expected <= 1200 chars, got ${rgFour.text.length}`);
       for (const name of ["a.ts", "b.ts", "c.ts", "d.ts"]) {
-        assert.ok(rgFour.text.includes(`\n${name}\n`), `Expected ${name} to be shown:\n${rgFour.text}`);
+        assert.ok(rgFour.text.includes(`\n${name} (48L)\n`), `Expected ${name} to be shown:\n${rgFour.text}`);
         assert.ok(rgFour.text.includes(`${name}_val_1_`), `Expected first match of ${name}:\n${rgFour.text}`);
       }
       assert.match(rgFour.text, /\(\+\d+ more match/);
@@ -1437,7 +1437,7 @@ describe("batch_search", () => {
       // Q1 fits completely -> exact untouched output (no truncation notice)
       assert.equal(
         mixedSections[0],
-        "## Query 1 [text] EXACT_SHORT_HIT (in exact.ts)\nexact.ts\n  1: export const EXACT_SHORT_HIT = 42;",
+        "## Query 1 [text] EXACT_SHORT_HIT (in exact.ts)\nexact.ts (1L)\n  1: export const EXACT_SHORT_HIT = 42;",
       );
       // Q2 covers all 4 files instead of starving later files
       for (const name of ["a.ts", "b.ts", "c.ts", "d.ts"]) {
@@ -1449,7 +1449,7 @@ describe("batch_search", () => {
       assert.match(mixedSections[2]!, /showed \d+ of 40 matches in 1 file/);
       // Q4 multiline query covers all 3 files fairly
       for (const name of ["m1.ts", "m2.ts", "m3.ts"]) {
-        assert.ok(mixedSections[3]!.includes(`\n${name}\n`), `Expected ${name} in Q4:\n${mixedSections[3]}`);
+        assert.ok(mixedSections[3]!.includes(`\n${name} (17L)\n`), `Expected ${name} in Q4:\n${mixedSections[3]}`);
       }
 
       // 5. Fitting query preserves exact existing format without budget-truncation notices
@@ -1514,7 +1514,7 @@ describe("batch_search", () => {
       assert.match(hSecs[1]!, /\(no files matched\)/);
       assert.match(hSecs[2]!, /\.github\/workflows\/ci\.yml/);
       const fuzzyRankLines = hSecs[3]!.split("\n").slice(1);
-      assert.equal(fuzzyRankLines[0], "u_long_irrelevant_prefix_user_service.ts");
+      assert.equal(fuzzyRankLines[0], "u_long_irrelevant_prefix_user_service.ts (1L)");
     } finally {
       await fs.rm(budgetDir, { recursive: true, force: true });
     }
@@ -1576,7 +1576,7 @@ describe("batch_search", () => {
       assert.doesNotMatch(secs[0]!, /truncated/);
       assert.doesNotMatch(secs[1]!, /\.hidden\/skip\.ts/);
       assert.match(secs[2]!, /\.env/);
-      assert.match(secs[3]!, /b\/2\.ts\n\s+1: export const b = 2;/);
+      assert.match(secs[3]!, /b\/2\.ts \(\d+L\)\n\s+1: export const b = 2;/);
     } finally {
       await fs.rm(walkDir, { recursive: true, force: true });
     }
@@ -1648,11 +1648,11 @@ describe("batch_search", () => {
       );
       assert.equal(lookRes.isError, false);
       const lookSecs = lookRes.text.split("\n\n");
-      assert.match(lookSecs[0]!, /src\/lookaround\.txt\n\s+1: foo/);
-      assert.match(lookSecs[0]!, /src\/lookbehind\.txt\n\s+2: foo/);
-      assert.match(lookSecs[1]!, /src\/lookaround\.txt\n\s+1: foo/);
-      assert.match(lookSecs[1]!, /src\/lookbehind\.txt\n\s+2: foo/);
-      assert.match(lookSecs[2]!, /src\/lookaround\.txt\n\s+3: qux/);
+      assert.match(lookSecs[0]!, /src\/lookaround\.txt \(\d+L\)\n\s+1: foo/);
+      assert.match(lookSecs[0]!, /src\/lookbehind\.txt \(\d+L\)\n\s+2: foo/);
+      assert.match(lookSecs[1]!, /src\/lookaround\.txt \(\d+L\)\n\s+1: foo/);
+      assert.match(lookSecs[1]!, /src\/lookbehind\.txt \(\d+L\)\n\s+2: foo/);
+      assert.match(lookSecs[2]!, /src\/lookaround\.txt \(\d+L\)\n\s+3: qux/);
 
       // 3. walkFiles keeps simultaneous fs.readdir <= 16 and leaves 0 in-flight calls after truncation
       const nestedDir = path.join(outerDir, "nested");
@@ -2076,7 +2076,7 @@ describe("batch_search", () => {
         assert.equal(mixedRes.isError, false);
         assert.match(mixedRes.text, /src\/pkg7\/mod7\.ts/);
         assert.match(mixedRes.text, /src\/match-alpha\.ts/);
-        assert.match(mixedRes.text, /src\/pkg0\/mod0\.ts: 1 matching lines/);
+        assert.match(mixedRes.text, /src\/pkg0\/mod0\.ts \(\d+L\): 1 matching lines/);
         assert.equal(
           totalCalls,
           callsByDir.size,
@@ -2440,18 +2440,18 @@ describe("batch_search", () => {
 
       const sections = nodeRes.text.split("\n\n");
       // Q1: matches both legacy.py (with encoding tag) and modern.py (without encoding tag)
-      assert.match(sections[0]!, /legacy\.py \[encoding: gb18030 \(read-only\)\]\n\s+1: # 中文测试/);
-      assert.match(sections[0]!, /modern\.py\n\s+1: # 中文测试/);
+      assert.match(sections[0]!, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]\n\s+1: # 中文测试/);
+      assert.match(sections[0]!, /modern\.py \(\d+L\)\n\s+1: # 中文测试/);
       assert.doesNotMatch(sections[0]!, /modern\.py \[encoding:/);
       // Q2: Chinese text unique to GB18030 file
-      assert.match(sections[1]!, /legacy\.py \[encoding: gb18030 \(read-only\)\]\n\s+3:     # 计算 value/);
+      assert.match(sections[1]!, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]\n\s+3:     # 计算 value/);
       // Q3: regex match on GB18030 decoded text
-      assert.match(sections[2]!, /legacy\.py \[encoding: gb18030 \(read-only\)\]\n\s+3:     # 计算 value/);
+      assert.match(sections[2]!, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]\n\s+3:     # 计算 value/);
       // Q4: count mode preserves read-only tag
-      assert.match(sections[3]!, /legacy\.py \[encoding: gb18030 \(read-only\)\]: 2 matching lines/);
-      assert.match(sections[3]!, /modern\.py: 1 matching lines/);
+      assert.match(sections[3]!, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]: 2 matching lines/);
+      assert.match(sections[3]!, /modern\.py \(\d+L\): 1 matching lines/);
       // Q5: files_with_matches preserves read-only tag
-      assert.match(sections[4]!, /legacy\.py \[encoding: gb18030 \(read-only\)\]/);
+      assert.match(sections[4]!, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]/);
 
       // 2. Tight budget triggers formatBudgetedContentSection and keeps [encoding: gb18030 (read-only)]
       const budgetedRes = await runBatchSearch(
@@ -2467,7 +2467,7 @@ describe("batch_search", () => {
         { forceNodeFallback: true },
       );
       assert.equal(budgetedRes.isError, false);
-      assert.match(budgetedRes.text, /legacy\.py \[encoding: gb18030 \(read-only\)\]/);
+      assert.match(budgetedRes.text, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]/);
       assert.ok(!budgetedRes.text.includes("\uFFFD"));
 
       // 3. Default mode (rg if installed, else Node): ASCII match on GB18030 line decodes Chinese cleanly
@@ -2476,7 +2476,7 @@ describe("batch_search", () => {
         queries: [{ type: "text", pattern: "calc_gbk" }],
       });
       assert.equal(defaultRes.isError, false);
-      assert.match(defaultRes.text, /legacy\.py \[encoding: gb18030 \(read-only\)\]/);
+      assert.match(defaultRes.text, /legacy\.py \(\d+L\) \[encoding: gb18030 \(read-only\)\]/);
       assert.match(defaultRes.text, /2: def calc_gbk\(\): # 测试/);
       assert.ok(!defaultRes.text.includes("\uFFFD"));
     } finally {
@@ -2541,11 +2541,11 @@ describe("batch_search", () => {
       }
 
       const expectedCleanFiles = [
-        "block/config.json",
-        "package.json",
-        "src/app.ts",
-        "src/map.ts",
-        "src/min.js",
+        "block/config.json (1L)",
+        "package.json (1L)",
+        "src/app.ts (1L)",
+        "src/map.ts (1L)",
+        "src/min.js (1L)",
       ].join("\n");
 
       const outputsByBackend: string[] = [];
@@ -2567,7 +2567,7 @@ describe("batch_search", () => {
         const broadSecs = broad.text.split("\n\n");
         assert.equal(broadSecs[0]!.split("\n").slice(1).join("\n"), expectedCleanFiles);
         assert.equal(broadSecs[1]!.split("\n").slice(1).join("\n"), expectedCleanFiles);
-        assert.match(broadSecs[2]!, /src\/app\.ts: 1 matching lines/);
+        assert.match(broadSecs[2]!, /src\/app\.ts \(1L\): 1 matching lines/);
         assert.doesNotMatch(broad.text, /package-lock\.json|pnpm-lock\.yaml|yarn\.lock|bun\.lockb?|Cargo\.lock|uv\.lock|poetry\.lock|composer\.lock|Gemfile\.lock|Podfile\.lock|PACKAGE-LOCK\.JSON|POETRY\.LOCK/i);
         assert.doesNotMatch(broad.text, /\.min\.(?:js|css|mjs|cjs)|\.map\b/i);
 
@@ -2587,11 +2587,11 @@ describe("batch_search", () => {
         );
         assert.equal(broadFilters.isError, false);
         const bfSecs = broadFilters.text.split("\n\n");
-        assert.equal(bfSecs[0]!.split("\n").slice(1).join("\n"), "block/config.json\npackage.json");
-        assert.equal(bfSecs[1]!.split("\n").slice(1).join("\n"), "block/config.json");
-        assert.equal(bfSecs[2]!.split("\n").slice(1).join("\n"), "src/min.js");
-        assert.equal(bfSecs[3]!.split("\n").slice(1).join("\n"), "block/config.json\npackage.json");
-        assert.equal(bfSecs[4]!.split("\n").slice(1).join("\n"), "src/min.js");
+        assert.equal(bfSecs[0]!.split("\n").slice(1).join("\n"), "block/config.json (1L)\npackage.json (1L)");
+        assert.equal(bfSecs[1]!.split("\n").slice(1).join("\n"), "block/config.json (1L)");
+        assert.equal(bfSecs[2]!.split("\n").slice(1).join("\n"), "src/min.js (1L)");
+        assert.equal(bfSecs[3]!.split("\n").slice(1).join("\n"), "block/config.json (1L)\npackage.json (1L)");
+        assert.equal(bfSecs[4]!.split("\n").slice(1).join("\n"), "src/min.js (1L)");
 
         // 3. Single-file path opt-in searches lockfiles, minified bundles, and sourcemaps directly
         const singleFileOptIn = await runBatchSearch(
@@ -2641,27 +2641,27 @@ describe("batch_search", () => {
         assert.match(goSecs[0]!, /bun\.lockb/);
         assert.doesNotMatch(goSecs[0]!, /\.min\.|\.map/i);
         // package-lock.json
-        assert.equal(goSecs[1]!.split("\n").slice(1).join("\n"), "block/package-lock.json\npackage-lock.json");
+        assert.equal(goSecs[1]!.split("\n").slice(1).join("\n"), "block/package-lock.json (1L)\npackage-lock.json (1L)");
         // *.min.js
-        assert.equal(goSecs[2]!.split("\n").slice(1).join("\n"), "assets/bundle.min.js");
+        assert.equal(goSecs[2]!.split("\n").slice(1).join("\n"), "assets/bundle.min.js (1L)");
         // *.MIN.JS
-        assert.equal(goSecs[3]!.split("\n").slice(1).join("\n"), "assets/APP.MIN.JS");
+        assert.equal(goSecs[3]!.split("\n").slice(1).join("\n"), "assets/APP.MIN.JS (1L)");
         // *.min.* includes minified bundles, still excludes assets/bundle.min.js.map
         assert.equal(
           goSecs[4]!.split("\n").slice(1).join("\n"),
-          "assets/bundle.min.js\nassets/chunk.min.mjs\nassets/styles.min.css\nassets/vendor.min.cjs",
+          "assets/bundle.min.js (1L)\nassets/chunk.min.mjs (1L)\nassets/styles.min.css (1L)\nassets/vendor.min.cjs (1L)",
         );
         // *.map includes all lowercase .map files INCLUDING assets/bundle.min.js.map
         assert.equal(
           goSecs[5]!.split("\n").slice(1).join("\n"),
-          "assets/app.css.map\nassets/app.js.map\nassets/app.mjs.map\nassets/bundle.min.js.map\nassets/plain.map",
+          "assets/app.css.map (1L)\nassets/app.js.map (1L)\nassets/app.mjs.map (1L)\nassets/bundle.min.js.map (1L)\nassets/plain.map (1L)",
         );
         // *.JS.MAP
-        assert.equal(goSecs[6]!.split("\n").slice(1).join("\n"), "assets/Bundle.JS.MAP");
+        assert.equal(goSecs[6]!.split("\n").slice(1).join("\n"), "assets/Bundle.JS.MAP (1L)");
         // *.{js,map} includes normal .js + .map (including bundle.min.js.map) while still excluding bundle.min.js
         assert.equal(
           goSecs[7]!.split("\n").slice(1).join("\n"),
-          "assets/app.css.map\nassets/app.js.map\nassets/app.mjs.map\nassets/bundle.min.js.map\nassets/plain.map\nsrc/min.js",
+          "assets/app.css.map (1L)\nassets/app.js.map (1L)\nassets/app.mjs.map (1L)\nassets/bundle.min.js.map (1L)\nassets/plain.map (1L)\nsrc/min.js (1L)",
         );
         // fileType: lock / map
         assert.match(goSecs[8]!, /Cargo\.lock/);
@@ -2733,18 +2733,18 @@ describe("batch_search", () => {
         const secs = res.text.split("\n\n");
         assert.equal(secs.length, 6);
         // Brace-glob minified opt-in: both ordering variants include app.min.js + app.dev.js
-        assert.equal(secs[0]!.split("\n").slice(1).join("\n"), "assets/app.dev.js\nassets/app.min.js");
-        assert.equal(secs[1]!.split("\n").slice(1).join("\n"), "assets/app.dev.js\nassets/app.min.js");
+        assert.equal(secs[0]!.split("\n").slice(1).join("\n"), "assets/app.dev.js (1L)\nassets/app.min.js (1L)");
+        assert.equal(secs[1]!.split("\n").slice(1).join("\n"), "assets/app.dev.js (1L)\nassets/app.min.js (1L)");
         // Brace-glob sourcemap wildcard opt-in: includes .map files + app.dev.js, still excludes app.min.js
         assert.equal(
           secs[2]!.split("\n").slice(1).join("\n"),
-          "assets/app.dev.js\nassets/app.js.map\nassets/plain.map",
+          "assets/app.dev.js (1L)\nassets/app.js.map (1L)\nassets/plain.map (1L)",
         );
         // Directory segment `lock/` does NOT opt back into lockfiles
-        assert.equal(secs[3]!.split("\n").slice(1).join("\n"), "lock/config.json");
-        assert.equal(secs[4]!.split("\n").slice(1).join("\n"), "src/lock/sub/settings.json");
+        assert.equal(secs[3]!.split("\n").slice(1).join("\n"), "lock/config.json (1L)");
+        assert.equal(secs[4]!.split("\n").slice(1).join("\n"), "src/lock/sub/settings.json (1L)");
         // Explicit lockfile basename under `lock/` DOES opt back in
-        assert.equal(secs[5]!.split("\n").slice(1).join("\n"), "lock/package-lock.json");
+        assert.equal(secs[5]!.split("\n").slice(1).join("\n"), "lock/package-lock.json (1L)");
         outputs.push(res.text);
       }
 
@@ -2879,10 +2879,10 @@ describe("batch_search", () => {
           {
             cwd: symDir,
             queries: [
-              { type: "symbol", pattern: "calcScore" },
+              { type: "symbol", pattern: "calcScore", enclosing: false },
               { type: "symbol", pattern: "calcScore", outputMode: "count", fileType: "ts" },
-              { type: "symbol", pattern: "$store", path: "src/store.ts" },
-              { type: "symbol", pattern: "foo$bar", path: "src/store.ts" },
+              { type: "symbol", pattern: "$store", path: "src/store.ts", enclosing: false },
+              { type: "symbol", pattern: "foo$bar", path: "src/store.ts", enclosing: false },
               { type: "symbol", pattern: "   " },
             ],
           },
@@ -2905,7 +2905,7 @@ describe("batch_search", () => {
         assert.doesNotMatch(s0, /calcScoreExtended/);
         assert.doesNotMatch(defBlock, /a_comments\.ts/);
         assert.doesNotMatch(s0, /200-match cap reached/);
-        assert.match(sections[1]!, /src\/z_core\.ts: 1 matching lines/);
+        assert.match(sections[1]!, /src\/z_core\.ts \(\d+L\): 1 matching lines/);
         assert.match(sections[2]!, /\[definitions\]/);
         assert.match(sections[2]!, /1: export const \$store = \{ ok: true \};/);
         assert.match(sections[2]!, /3: const x = \$store\.ok;/);
@@ -2921,7 +2921,7 @@ describe("batch_search", () => {
           {
             cwd: symDir,
             maxChars: 550,
-            queries: [{ type: "symbol", pattern: "calcScore", fileType: "ts" }],
+            queries: [{ type: "symbol", pattern: "calcScore", fileType: "ts", enclosing: false }],
           },
           { forceNodeFallback },
         );
@@ -2932,14 +2932,27 @@ describe("batch_search", () => {
         assert.match(tightRes.text, /src\/z_core\.ts\n  1: export async function calcScore/);
         assert.match(tightRes.text, /\+\d+ hits in tests\/comments/);
 
+        // Default enclosing=true on type:'symbol' expands definitions with [kind name Lstart-Lend] + body inline
+        const encDefaultRes = await runBatchSearch(
+          {
+            cwd: symDir,
+            queries: [{ type: "symbol", pattern: "calcScore", path: "src/z_core.ts" }],
+          },
+          { forceNodeFallback },
+        );
+        assert.equal(encDefaultRes.isError, false);
+        assert.match(encDefaultRes.text, /\[definitions\]/);
+        assert.match(encDefaultRes.text, /\[function calcScore L1-L\d+\]/);
+        assert.match(encDefaultRes.text, /export async function calcScore/);
+
         // Audit fix #2: hitting 200-match cap with 0 definitions emits explicit narrowing hint
         // in both plain symbol search and symbol + enclosing mode; narrowing path finds def without hint.
         const capRes = await runBatchSearch(
           {
             cwd: capDir,
             queries: [
+              { type: "symbol", pattern: "cappedSymbol", enclosing: false },
               { type: "symbol", pattern: "cappedSymbol" },
-              { type: "symbol", pattern: "cappedSymbol", enclosing: true },
               { type: "symbol", pattern: "cappedSymbol", path: "z_def.ts" },
             ],
           },
@@ -4001,6 +4014,41 @@ describe("createSymbolClassifier C preprocessor lines", () => {
       assert.doesNotMatch(sections[1]!, /App\.m/);
       assert.match(sections[2]!, /init\.lua/);
       assert.doesNotMatch(sections[2]!, /Makefile/);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("excludes *.tsbuildinfo by default with explicit opt-in and annotates (NL) line counts", async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "agy-fast-tsbuildinfo-"));
+    try {
+      await fs.writeFile(path.join(dir, "app.ts"), "const T = 1;\nconst U = 2;\nconst V = 3;\n", "utf8");
+      await fs.writeFile(path.join(dir, "tsconfig.tsbuildinfo"), '{"T":"const T = 1;"}\n', "utf8");
+
+      for (const forceNodeFallback of [false, true]) {
+        const res = await runBatchSearch(
+          {
+            cwd: dir,
+            queries: [
+              { type: "text", pattern: "const T = 1;" },
+              { type: "text", pattern: "const T = 1;", glob: "*.tsbuildinfo" },
+              { type: "glob", pattern: "*" },
+              { type: "glob", pattern: "*.tsbuildinfo" },
+              { type: "fuzzy", pattern: "tsbuild" },
+            ],
+          },
+          { forceNodeFallback },
+        );
+        assert.equal(res.isError, false);
+        const secs = res.text.split("\n\n");
+        assert.match(secs[0]!, /app\.ts \(3L\)/);
+        assert.doesNotMatch(secs[0]!, /tsconfig\.tsbuildinfo/);
+        assert.match(secs[1]!, /tsconfig\.tsbuildinfo \(1L\)/);
+        assert.match(secs[2]!, /app\.ts \(3L\)/);
+        assert.doesNotMatch(secs[2]!, /tsconfig\.tsbuildinfo/);
+        assert.match(secs[3]!, /tsconfig\.tsbuildinfo \(1L\)/);
+        assert.doesNotMatch(secs[4]!, /tsconfig\.tsbuildinfo/);
+      }
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

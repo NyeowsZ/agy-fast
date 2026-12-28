@@ -90,12 +90,82 @@ export interface BatchSearchRuntimeOptions {
   walkMaxDirs?: number;
 }
 
+type LineCountCache = Map<string, Promise<number | undefined>>;
+
+const MAX_LINE_COUNT_BYTES = 512 * 1024;
+const MAX_LINE_COUNT_FILES = 40;
+
+async function countFileLinesFast(absPath: string): Promise<number | undefined> {
+  try {
+    const stat = await fs.stat(absPath);
+    if (!stat.isFile() || stat.size > MAX_LINE_COUNT_BYTES) return undefined;
+    if (stat.size === 0) return 0;
+    const buf = await fs.readFile(absPath);
+    if (buf.includes(0)) return undefined;
+    let lines = 0;
+    for (let i = 0; i < buf.length; i++) {
+      if (buf[i] === 0x0a) lines += 1;
+    }
+    if (buf[buf.length - 1] !== 0x0a) lines += 1;
+    return lines;
+  } catch {
+    return undefined;
+  }
+}
+
+function getCachedFileLineCount(
+  absPath: string,
+  cache: LineCountCache,
+): Promise<number | undefined> {
+  let pending = cache.get(absPath);
+  if (!pending) {
+    pending = countFileLinesFast(absPath);
+    cache.set(absPath, pending);
+  }
+  return pending;
+}
+
+async function attachLineCountsToFiles(
+  files: FileMatches[],
+  baseCwd: string,
+  cache: LineCountCache,
+): Promise<void> {
+  if (files.length === 0 || files.length > MAX_LINE_COUNT_FILES) return;
+  await Promise.all(
+    files.map(async (fm) => {
+      const absPath = path.isAbsolute(fm.file) ? fm.file : path.resolve(baseCwd, fm.file);
+      const count = await getCachedFileLineCount(absPath, cache);
+      if (count !== undefined) fm.lineCount = count;
+    }),
+  );
+}
+
+async function collectFileLineCounts(
+  relFiles: string[],
+  baseCwd: string,
+  cache: LineCountCache,
+): Promise<Map<string, number | undefined>> {
+  const out = new Map<string, number | undefined>();
+  await Promise.all(
+    relFiles.map(async (file) => {
+      const absPath = path.isAbsolute(file) ? file : path.resolve(baseCwd, file);
+      out.set(file, await getCachedFileLineCount(absPath, cache));
+    }),
+  );
+  return out;
+}
+
+function formatFileWithLineCount(file: string, lineCount: number | undefined): string {
+  return lineCount !== undefined ? `${file} (${lineCount}L)` : file;
+}
+
 interface QueryBudgetContext {
   callDeadline: number;
   walkTimeoutMs: number;
   walkMaxDirs: number;
   dirCache?: Map<string, Promise<WalkDirEntry[] | null>>;
   ignoreCache?: Map<string, Promise<GitignoreRule[]>>;
+  lineCountCache: LineCountCache;
 }
 
 function getRemainingMs(deadline: number): number {
@@ -707,14 +777,16 @@ interface FileMatches {
   lines: SearchLine[];
   count?: number;
   encoding?: TextFileEncoding;
+  lineCount?: number;
 }
 
 function formatMatchedFileHeader(
-  fm: Pick<FileMatches, "file" | "encoding">,
+  fm: Pick<FileMatches, "file" | "encoding" | "lineCount">,
 ): string {
+  const base = fm.lineCount !== undefined ? `${fm.file} (${fm.lineCount}L)` : fm.file;
   return fm.encoding === "gb18030"
-    ? `${fm.file} [encoding: gb18030 (read-only)]`
-    : fm.file;
+    ? `${base} [encoding: gb18030 (read-only)]`
+    : base;
 }
 
 const ALWAYS_SAFE_RG_IDENTITY_ESCAPE_CHARS = new Set([
@@ -1015,6 +1087,7 @@ const DEFAULT_MINIFIED_LOWER_SUFFIXES = [
 ] as const;
 
 export const DEFAULT_SOURCEMAP_EXCLUDES = ["*.map"] as const;
+export const DEFAULT_TSBUILDINFO_EXCLUDES = ["*.tsbuildinfo"] as const;
 
 function globTargetsLockfiles(glob: string): boolean {
   return /(?:^|[^a-z0-9])lock(?:file|b|\b(?![/\\]))/i.test(glob);
@@ -1028,10 +1101,15 @@ function globTargetsSourcemaps(glob: string): boolean {
   return /\.map(?:[^a-z0-9]|$)|\.\{(?:[^}]*,)?map(?:[*?[{]|(?=[,}]))/i.test(glob);
 }
 
+function globTargetsTsBuildInfo(glob: string): boolean {
+  return /\.tsbuildinfo(?:[^a-z0-9]|$)|\.\{(?:[^}]*,)?tsbuildinfo(?:[*?[{]|(?=[,}]))/i.test(glob);
+}
+
 interface NoiseExcludeFlags {
   excludeLockfiles: boolean;
   excludeMinified: boolean;
   excludeSourcemaps: boolean;
+  excludeTsBuildInfo: boolean;
 }
 
 function resolveNoiseExcludeFlags(
@@ -1047,6 +1125,7 @@ function resolveNoiseExcludeFlags(
     excludeLockfiles: !targeted(globTargetsLockfiles),
     excludeMinified: !targeted(globTargetsMinified),
     excludeSourcemaps: !targeted(globTargetsSourcemaps),
+    excludeTsBuildInfo: !targeted(globTargetsTsBuildInfo),
   };
 }
 
@@ -1054,7 +1133,12 @@ function isNoiseExcludedBasename(
   basename: string,
   flags: NoiseExcludeFlags,
 ): boolean {
-  if (!flags.excludeLockfiles && !flags.excludeMinified && !flags.excludeSourcemaps) {
+  if (
+    !flags.excludeLockfiles &&
+    !flags.excludeMinified &&
+    !flags.excludeSourcemaps &&
+    !flags.excludeTsBuildInfo
+  ) {
     return false;
   }
   const lower = basename.toLowerCase();
@@ -1068,6 +1152,9 @@ function isNoiseExcludedBasename(
     return true;
   }
   if (flags.excludeSourcemaps && lower.endsWith(".map")) {
+    return true;
+  }
+  if (flags.excludeTsBuildInfo && lower.endsWith(".tsbuildinfo")) {
     return true;
   }
   return false;
@@ -1226,6 +1313,11 @@ async function runTextOrRegexWithRg(
     if (noiseFlags.excludeSourcemaps) {
       for (const mapGlob of DEFAULT_SOURCEMAP_EXCLUDES) {
         args.push(`--iglob=!${mapGlob}`);
+      }
+    }
+    if (noiseFlags.excludeTsBuildInfo) {
+      for (const tsGlob of DEFAULT_TSBUILDINFO_EXCLUDES) {
+        args.push(`--iglob=!${tsGlob}`);
       }
     }
   }
@@ -2055,6 +2147,7 @@ async function formatGlobWalkResult(
   baseCwd: string,
   maxResults: number,
   sortBy: SearchQuery["sortBy"],
+  lineCountCache: LineCountCache,
   notePrefix?: string,
 ): Promise<string> {
   const relPrefix = toPosixPath(path.relative(baseCwd, searchRoot));
@@ -2069,10 +2162,17 @@ async function formatGlobWalkResult(
     }
     sortedFiles.sort((a, b) => mtimes.get(b)! - mtimes.get(a)! || (a < b ? -1 : a > b ? 1 : 0));
   }
-  const items = sortedFiles.slice(0, maxResults).map((f) => {
+  const rawItems = sortedFiles.slice(0, maxResults).map((f) => {
     if (!relPrefix || relPrefix === ".") return f;
     return `${relPrefix}/${f}`;
   });
+  const lineCounts =
+    rawItems.length <= MAX_LINE_COUNT_FILES
+      ? await collectFileLineCounts(rawItems, baseCwd, lineCountCache)
+      : undefined;
+  const items = lineCounts
+    ? rawItems.map((file) => formatFileWithLineCount(file, lineCounts.get(file)))
+    : rawItems;
   const truncated = walked.truncated || sortedFiles.length > maxResults;
   const header = notePrefix ? `${notePrefix}\n` : "";
 
@@ -2118,18 +2218,24 @@ async function runGlobQuery(
   const matchesType = fileTypeMatcher(query.fileType);
   const matchBasename = !pattern.includes("/");
   const includeHidden = shouldIncludeHidden(searchRoot, baseCwd, pattern);
+  const allowTsBuildInfo = globTargetsTsBuildInfo(pattern);
 
   if (isFileTarget) {
     if (!matchesType(searchRoot)) return "(no files matched)";
     const rel = toPosixPath(path.relative(baseCwd, searchRoot)) || path.basename(searchRoot);
     const base = path.basename(searchRoot);
     const matched = matcher.test(rel) || (matchBasename && matcher.test(base));
-    if (matched) return rel;
+    if (matched) {
+      const count = await getCachedFileLineCount(searchRoot, budget.lineCountCache);
+      return formatFileWithLineCount(rel, count);
+    }
     const fallback = buildGlobFallbackPlan(pattern);
     if (fallback) {
-      return fallback.match(rel, base)
-        ? `${fallback.matchedNote}\n${rel}`
-        : fallback.emptyMessage;
+      if (fallback.match(rel, base)) {
+        const count = await getCachedFileLineCount(searchRoot, budget.lineCountCache);
+        return `${fallback.matchedNote}\n${formatFileWithLineCount(rel, count)}`;
+      }
+      return fallback.emptyMessage;
     }
     return "(no files matched)";
   }
@@ -2156,6 +2262,7 @@ async function runGlobQuery(
     // A literal path is explicit. Wildcard file discovery still honors ignores.
     fileFilterOverridesIgnore: !matchBasename && !/[*?\[{}]/.test(pattern),
     fileFilter: (relPosix) => {
+      if (!allowTsBuildInfo && relPosix.toLowerCase().endsWith(".tsbuildinfo")) return false;
       if (!matchesType(relPosix)) return false;
       if (matcher.test(relPosix)) return true;
       if (matchBasename) {
@@ -2167,7 +2274,7 @@ async function runGlobQuery(
   });
 
   if (walked.files.length > 0) {
-    return formatGlobWalkResult(walked, searchRoot, baseCwd, maxResults, query.sortBy);
+    return formatGlobWalkResult(walked, searchRoot, baseCwd, maxResults, query.sortBy, budget.lineCountCache);
   }
 
   if (walked.timedOut || walked.dirsTruncated) {
@@ -2191,6 +2298,7 @@ async function runGlobQuery(
       ignoreBoundaryRoot: baseCwd,
       unignoreGitignoreDir,
       fileFilter: (relPosix) => {
+        if (!allowTsBuildInfo && relPosix.toLowerCase().endsWith(".tsbuildinfo")) return false;
         if (!matchesType(relPosix)) return false;
         const base = relPosix.split("/").pop() ?? relPosix;
         return fallback.match(relPosix, base);
@@ -2203,6 +2311,7 @@ async function runGlobQuery(
         baseCwd,
         maxResults,
         query.sortBy,
+        budget.lineCountCache,
         fallback.matchedNote,
       );
     }
@@ -2232,7 +2341,11 @@ async function runFuzzyQuery(
   const globNegated = Boolean(query.glob && query.glob.startsWith("!"));
   const rawGlob = query.glob ? (globNegated ? query.glob.slice(1) : query.glob) : null;
   const globRe = rawGlob ? globToRegExp(rawGlob) : null;
+  const allowTsBuildInfo =
+    pattern.toLowerCase().includes("tsbuildinfo") ||
+    Boolean(rawGlob && !globNegated && globTargetsTsBuildInfo(rawGlob));
   const matchesCandidate = (relPosix: string): boolean => {
+    if (!allowTsBuildInfo && relPosix.toLowerCase().endsWith(".tsbuildinfo")) return false;
     if (!matchesType(relPosix)) return false;
     if (!globRe) return true;
     const hit =
@@ -2307,7 +2420,14 @@ async function runFuzzyQuery(
       ? "(no files matched in first 8000 scanned files; narrow 'path' or 'fileType')"
       : "(no files matched)";
   }
-  const body = matches.map((match) => match.path).join("\n");
+  const matchedPaths = matches.map((match) => match.path);
+  const lineCounts =
+    matchedPaths.length <= MAX_LINE_COUNT_FILES
+      ? await collectFileLineCounts(matchedPaths, baseCwd, budget.lineCountCache)
+      : undefined;
+  const body = matchedPaths
+    .map((p) => (lineCounts ? formatFileWithLineCount(p, lineCounts.get(p)) : p))
+    .join("\n");
   const budgetNote = budgetHit ? "; scan budget reached — narrow 'path'" : "";
   const footer =
     walked.truncated || totalMatched > maxResults
@@ -3501,6 +3621,7 @@ async function executeSingleQuery(
       const summaryMode =
         query.outputMode === "count" || query.outputMode === "files_with_matches";
       const requestedMax = clampInt(query.maxResults, 1, 200, 40);
+      const expandEnclosing = isSymbol ? query.enclosing !== false : Boolean(query.enclosing);
       const execQuery: SearchQuery = isSymbol
         ? {
             ...query,
@@ -3510,10 +3631,11 @@ async function executeSingleQuery(
             maxResults: summaryMode ? requestedMax : Math.max(requestedMax, 200),
             contextLines: 0,
           }
-        : query.enclosing && !summaryMode
+        : expandEnclosing && !summaryMode
           ? { ...query, contextLines: 0 }
           : query;
       const res = await runContentSearch(execQuery, searchRoot);
+      await attachLineCountsToFiles(res.files, baseCwd, budget.lineCountCache);
       const budgetNote = res.budgetExceeded ? "; scan budget reached — narrow 'path' or 'glob'" : "";
       const permNote = res.permissionDenied ? PERMISSION_DENIED_WARNING : "";
       if (summaryMode) {
@@ -3528,7 +3650,7 @@ async function executeSingleQuery(
           : "";
         return { header, text: `${header}\n${body}${footer}${permNote}` };
       }
-      if (query.enclosing) {
+      if (expandEnclosing) {
         const sec = await buildEnclosingSection({
           header,
           baseCwd,
@@ -3773,6 +3895,7 @@ export async function runBatchSearch(
     ...(walkQueryCount >= 1
       ? { ignoreCache: new Map<string, Promise<GitignoreRule[]>>() }
       : {}),
+    lineCountCache: new Map<string, Promise<number | undefined>>(),
   };
 
   const executed = await Promise.all(

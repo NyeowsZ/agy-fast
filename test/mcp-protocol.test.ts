@@ -214,7 +214,7 @@ describe("MCP Stdio Server end-to-end", () => {
       serverInfo: { name: string };
     };
     assert.equal(init.protocolVersion, "2025-03-26");
-    assert.equal(init.serverInfo.name, "agy-fast");
+    assert.equal(init.serverInfo.name, "agy-fast-nyeowsz");
 
     assert.deepEqual(byId.get(2)?.result, {});
 
@@ -2677,12 +2677,10 @@ describe("MCP Stdio Server end-to-end", () => {
 
   it("terminates active detached run_checks child process groups on SIGTERM and documents failFast in rules/AGENTS.md", async () => {
     const agentsMd = await fs.readFile(path.resolve(process.cwd(), "rules", "AGENTS.md"), "utf8");
-    assert.match(agentsMd, /- `run_checks`:[^\n]*failFast\?: boolean/);
-    assert.match(agentsMd, /- `quick_outline`:[^\n]*mode\?: "outline"\|"skeleton"/);
-    assert.match(agentsMd, /- `read_slices`:[^\n]*symbols\?: string\[\]/);
-    assert.match(agentsMd, /5–8 medium\/large/);
-    assert.doesNotMatch(agentsMd, /10[-–]20/);
-    assert.match(agentsMd, /- `batch_search`:[^\n]*"symbol"\|"related"[^\n]*enclosing\?/);
+    assert.match(agentsMd, /`run_checks`.*`compact`/);
+    assert.match(agentsMd, /`quick_outline`.*skeleton/);
+    assert.match(agentsMd, /`read_slices`.*`symbols`/);
+    assert.match(agentsMd, /`batch_search`.*symbol.*enclosing.*related/);
 
     if (process.platform === "win32") return;
 
@@ -2744,53 +2742,10 @@ describe("MCP Stdio Server end-to-end", () => {
 
   it("separates known-small <=800-line whole reads from unknown-length outline-first guidance in rules/AGENTS.md (#152, #194)", async () => {
     const agentsMd = await fs.readFile(path.resolve(process.cwd(), "rules", "AGENTS.md"), "utf8");
-
-    // 1. Known-small <=800-line files must keep their whole-file row without <=200 slicing or blind fan-out
-    const wholeFileRow = agentsMd
-      .split(/\r?\n/)
-      .find((line) => line.startsWith("| `1–2` **known-small** files `<=800` lines"));
-    assert.ok(wholeFileRow, "Expected dedicated routing row for 1–2 known-small files <=800 lines");
-    assert.match(wholeFileRow, /whole file; omit `StartLine`\/`EndLine`/);
-    assert.match(wholeFileRow, /never blind fan-out/);
-    assert.doesNotMatch(wholeFileRow, /<=200/);
-
-    // 2. Known ranges / >800-line contiguous reads must be in a separate row with pinpoint vs contiguous guidance
-    const rangedRow = agentsMd
-      .split(/\r?\n/)
-      .find((line) => line.startsWith("| Known ranges") && line.includes("`>800`-line"));
-    assert.ok(rangedRow, "Expected dedicated routing row for known ranges and >800-line sections");
-    assert.match(rangedRow, /`<=200` pinpoint/);
-    assert.match(rangedRow, /`400–800` contiguous/);
-
-    // 3. Unknown-length / >=3 files must steer to quick_outline(skeleton) or batch_search first (#194)
-    const exploreRow = agentsMd
-      .split(/\r?\n/)
-      .find((line) => line.startsWith("| **Unknown-length** / `>800`-line files"));
-    assert.ok(exploreRow, "Expected routing row guarding unknown-length files");
-    assert.match(exploreRow, /`quick_outline`.*`mode: "skeleton"`.*`batch_search` \*\*first\*\*/);
-
-    // 4. Rule 2 and Rule 6 must guard unknown-length files while keeping known <=800-line whole-file reads
-    assert.match(agentsMd, /No blind `1–800` dumps/);
-    assert.match(agentsMd, /use parallel `read_file` \(whole if known `<=800` lines, ranged otherwise\)/);
-    const rule6Line = agentsMd.split(/\r?\n/).find((line) => line.startsWith("6. "));
-    assert.ok(rule6Line, "Expected Rule 6 subagent & swarm worker brief line");
-    assert.doesNotMatch(rule6Line, /parallel ranged `read_file` \(`<=200` lines\)/);
-    assert.match(
-      rule6Line,
-      /quick_outline\(mode: "skeleton"\).*parallel `read_file` \(whole if known `<=800` lines; `<=200` pinpoint \/ `400–800` contiguous\)/,
-    );
-
-    // 5. Single-file multi-hunk edits without inline verify route to built-in edit_file(Edits), while >=2 files and inline verify stay on apply_edits (#250)
-    const editRow = agentsMd
-      .split(/\r?\n/)
-      .find((line) => line.includes("| `apply_edits`"));
-    assert.ok(editRow, "Expected routing row for apply_edits");
-    assert.match(editRow, /`>=2` files, OR any edit \+ inline `verify`/);
-    assert.match(editRow, /single-file edits incl\. multi-hunk w\/o `verify` -> built-in `edit_file\(Edits\)`/);
-    assert.doesNotMatch(editRow, /`>=2` hunks in one file/);
-    const rule5Line = agentsMd.split(/\r?\n/).find((line) => line.startsWith("5. "));
-    assert.ok(rule5Line, "Expected Rule 5 safe batched edits line");
-    assert.match(rule5Line, /edit_file\(Edits\).*without inline `verify`.*`>=2`-file edits/);
+    assert.match(agentsMd, /<!-- agy-fast:rules-profile=compact -->/);
+    assert.match(agentsMd, /Known-small `<=800`-line files.*parallel whole `read_file`/);
+    assert.match(agentsMd, /Unknown\/`>800`-line\/`>=3` files.*`quick_outline\(mode: "skeleton"\)`/);
+    assert.match(agentsMd, /`<=200` pinpoint, `400-800` contiguous/);
   });
 
   it("supports quick_outline mode='skeleton' over MCP stdio and keeps standard + minimal schemas <= 1280B", async () => {

@@ -853,7 +853,7 @@ function formatSessionStartCompatNotice(compat) {
 function getConfigPath(env = process.env) {
   const custom = env.AGY_FAST_CACHE_DIR?.trim();
   const home = process.platform === "win32" ? env.USERPROFILE || env.HOME || os2.homedir() : env.HOME || env.USERPROFILE || os2.homedir();
-  const cacheDir = custom ? path2.resolve(custom) : path2.join(home, ".gemini", "cache", "agy-fast");
+  const cacheDir = custom ? path2.resolve(custom) : path2.join(home, ".gemini", "cache", "agy-fast-nyeowsz");
   return path2.join(cacheDir, "config.json");
 }
 async function readSavedEditsFormat(env = process.env) {
@@ -3174,14 +3174,14 @@ function resolveCachePaths(env = process.env, platform = process.platform) {
     if (hasUnsafeControlChars(geminiHome)) return null;
     const base2 = path5.resolve(geminiHome);
     const cacheParent2 = path5.join(base2, "cache");
-    const cacheDir2 = path5.join(cacheParent2, "agy-fast");
+    const cacheDir2 = path5.join(cacheParent2, "agy-fast-nyeowsz");
     return { cacheDir: cacheDir2, strictDirs: [base2, cacheParent2, cacheDir2] };
   }
   const home = getPrivateHomeDir(env, platform);
   if (!home || hasUnsafeControlChars(home)) return null;
   const base = path5.join(path5.resolve(home), ".gemini");
   const cacheParent = path5.join(base, "cache");
-  const cacheDir = path5.join(cacheParent, "agy-fast");
+  const cacheDir = path5.join(cacheParent, "agy-fast-nyeowsz");
   return { cacheDir, strictDirs: [cacheParent, cacheDir] };
 }
 function parseSwarmRulesConfigValue(val) {
@@ -3214,7 +3214,7 @@ function resolveDefaultGeminiCachePaths(env = process.env, platform = process.pl
   if (!home || hasUnsafeControlChars(home)) return null;
   const base = path5.join(path5.resolve(home), ".gemini");
   const cacheParent = path5.join(base, "cache");
-  const cacheDir = path5.join(cacheParent, "agy-fast");
+  const cacheDir = path5.join(cacheParent, "agy-fast-nyeowsz");
   return { cacheDir, strictDirs: [cacheParent, cacheDir] };
 }
 function readSafeSwarmRulesFlagFromPaths(resolved, platform) {
@@ -3289,7 +3289,7 @@ function isSwarmRulesEnabled(env = process.env, platform = process.platform) {
     if (DISABLED_VALUES.has(rawEnv)) return false;
   }
   const cfgVal = readSafeSwarmRulesFlag(env, platform);
-  return cfgVal !== null ? cfgVal : true;
+  return cfgVal !== null ? cfgVal : false;
 }
 function isExecutableBinOnPath(binName, env = process.env, platform = process.platform) {
   const rawPath = getEnvValue(env, "PATH", platform) || "";
@@ -3764,7 +3764,7 @@ function parseRulesProfile(raw) {
 }
 
 // src/utils/updater-core.ts
-var DEFAULT_REPO_URL = "https://github.com/INK-Q/agy-fast.git";
+var DEFAULT_REPO_URL = "https://github.com/NyeowsZ/agy-fast.git";
 var DEFAULT_CHECK_INTERVAL_HOURS = 4;
 var LOCK_STALE_MS = 10 * 60 * 1e3;
 var EAGER_MCP_TOOLS = [
@@ -3821,7 +3821,7 @@ function canonicalizePathForStateKey(targetPath, platform = process.platform) {
 }
 function getUpdaterPaths(env = process.env, pluginDir) {
   const custom = env.AGY_FAST_CACHE_DIR?.trim();
-  const cacheDir = custom ? path7.resolve(custom) : path7.join(getHomeDir(env), ".gemini", "cache", "agy-fast");
+  const cacheDir = custom ? path7.resolve(custom) : path7.join(getHomeDir(env), ".gemini", "cache", "agy-fast-nyeowsz");
   let stateDir = cacheDir;
   if (!custom && pluginDir && pluginDir.trim()) {
     const defaultGlobalPluginDir = path7.join(
@@ -3829,7 +3829,7 @@ function getUpdaterPaths(env = process.env, pluginDir) {
       ".gemini",
       "config",
       "plugins",
-      "agy-fast"
+      "agy-fast-nyeowsz"
     );
     const canonPlugin = canonicalizePathForStateKey(pluginDir);
     const canonDefault = canonicalizePathForStateKey(defaultGlobalPluginDir);

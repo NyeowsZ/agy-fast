@@ -697,7 +697,7 @@ describe("agy-fast --cli direct runner", () => {
       { cwd: tmpDir },
     );
     assert.equal(caseSearch.code, 0, caseSearch.stderr);
-    assert.match(caseSearch.stdout, /src\/math\.ts: 1 matching lines/);
+    assert.match(caseSearch.stdout, /src\/math\.ts \(\d+L\): 1 matching lines/);
 
     const caseCheck = await runCliSubprocess(
       ["check", "--output-mode", " FULL ", "node -e \"console.log('CASE_FULL_OK')\""],
@@ -1722,7 +1722,7 @@ describe("agy-fast --cli direct runner", () => {
       cwd: inlineDir,
     });
     assert.equal(b64SearchRes.code, 0, b64SearchRes.stderr);
-    assert.match(b64SearchRes.stdout, /beta\.ts\n\s+1: export const bVal/);
+    assert.match(b64SearchRes.stdout, /beta\.ts \(\d+L\)\n\s+1: export const bVal/);
 
     // 4. Backwards compatibility: --file <edits.json> still works as --from-file alias
     const compatFile = path.join(inlineDir, "compat-edits.json");

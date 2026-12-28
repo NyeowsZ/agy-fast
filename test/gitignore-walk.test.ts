@@ -250,7 +250,7 @@ describe("gitignore-aware walkFiles + glob/fuzzy/Node parity", () => {
       const paths = await runBatchSearch({
         cwd: root, queries: [{ type: "glob", pattern: exact }, { type: "glob", pattern: "**/*.ts" }],
       });
-      assert.ok(paths.text.split("\n\n")[0]!.endsWith("\n" + exact));
+      assert.ok(paths.text.split("\n\n")[0]!.endsWith("\n" + exact + " (1L)"));
       assert.match(paths.text.split("\n\n")[1]!, /no files matched/);
     } finally {
       await fs.rm(root, { recursive: true, force: true });
@@ -274,7 +274,7 @@ describe("gitignore-aware walkFiles + glob/fuzzy/Node parity", () => {
         })),
       });
       const bodies = result.text.split("\n\n").map((section) => section.split("\n").slice(1));
-      assert.deepEqual(bodies, [[file], [file], [file]]);
+      assert.deepEqual(bodies, [[file + " (0L)"], [file + " (0L)"], [file + " (0L)"]]);
     } finally {
       await fs.rm(root, { recursive: true, force: true });
     }

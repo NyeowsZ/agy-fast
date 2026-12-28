@@ -102,15 +102,15 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
     assert.equal(strippedOnly.content, "");
   });
 
-  it("defaults to on and honors config.json and AGY_FAST_SWARM_RULES precedence", async () => {
+  it("defaults to off and honors config.json and AGY_FAST_SWARM_RULES precedence", async () => {
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "agy-swarm-cfg-"));
     try {
       const env = makeEnv(tmp);
       await fs.mkdir(env.HOME!, { recursive: true });
       await fs.mkdir(env.AGY_FAST_CACHE_DIR!, { recursive: true });
 
-      assert.equal(isSwarmRulesEnabled(env), true);
-      assert.equal(isSwarmRulesEnabled({ ...env, AGY_FAST_SWARM_RULES: "off" }), false);
+      assert.equal(isSwarmRulesEnabled(env), false);
+      assert.equal(isSwarmRulesEnabled({ ...env, AGY_FAST_SWARM_RULES: "on" }), true);
 
       await fs.writeFile(
         path.join(env.AGY_FAST_CACHE_DIR!, "config.json"),
@@ -232,9 +232,9 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
     try {
       const env = makeEnv(tmp, { AGY_FAST_SWARM_RULES: "on" });
       await fs.mkdir(env.HOME!, { recursive: true });
-      const pluginDir = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast");
+      const pluginDir = path.join(env.HOME!, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
       await fs.mkdir(path.join(pluginDir, "dist"), { recursive: true });
-      await fs.writeFile(path.join(pluginDir, "plugin.json"), '{"name":"agy-fast"}\n', "utf8");
+      await fs.writeFile(path.join(pluginDir, "plugin.json"), '{"name":"agy-fast-nyeowsz"}\n', "utf8");
 
       // Rejects $HOME, pluginDir, and ~/.gemini subdirs
       assert.equal(
@@ -334,7 +334,7 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
           encoding: "utf8",
         }),
       );
-      assert.equal(cfgJson.effective.swarmRules, true);
+      assert.equal(cfgJson.effective.swarmRules, false);
 
       // 2. Subagent SessionStart must NOT inject GEMINI.md
       const subRes = spawnSync(process.execPath, [HOOK_SCRIPT], {
@@ -349,7 +349,25 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
       assert.equal(subRes.status, 0);
       await assert.rejects(() => fs.stat(path.join(repoWs, "GEMINI.md")));
 
-      // 3. Main session SessionStart injects GEMINI.md + .git/info/exclude cleanly
+      // 3. Opt-in SessionStart injects GEMINI.md + .git/info/exclude cleanly (subagents still skip)
+      const mainOffRes = spawnSync(process.execPath, [HOOK_SCRIPT], {
+        input: JSON.stringify({
+          cwd: repoWs,
+          conversationId: "root-1",
+          rootConversationId: "root-1",
+        }),
+        env: { ...env, PLUGIN_ROOT: targetDir },
+        encoding: "utf8",
+      });
+      assert.equal(mainOffRes.status, 0);
+      await assert.rejects(() => fs.stat(path.join(repoWs, "GEMINI.md")));
+
+      execFileSync(
+        process.execPath,
+        [INSTALL_SCRIPT, "config", "--target", targetDir, "--swarm-rules", "on"],
+        { env, encoding: "utf8" },
+      );
+
       const mainRes = spawnSync(process.execPath, [HOOK_SCRIPT], {
         input: JSON.stringify({
           cwd: repoWs,
@@ -437,7 +455,7 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), "agy-swarm-regressions-"));
     try {
       const home = path.join(tmp, "home");
-      const targetDir = path.join(home, ".gemini", "config", "plugins", "agy-fast");
+      const targetDir = path.join(home, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
       const acpHome = path.join(tmp, "custom-acp-home");
       const repoWs = path.join(tmp, "repo-ws");
       await fs.mkdir(home, { recursive: true });
@@ -461,7 +479,20 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
         { env: baseEnv, encoding: "utf8" },
       );
 
-      // 1. Default-on SessionStart injects GEMINI.md; config --reset must NOT wipe active GEMINI.md while keeping swarmRules=on
+      // 1. Default-off SessionStart does NOT inject GEMINI.md; opt-in injects cleanly and reset cleans up
+      const startOffRes = spawnSync(process.execPath, [HOOK_SCRIPT], {
+        input: JSON.stringify({ cwd: repoWs }),
+        env: { ...baseEnv, PLUGIN_ROOT: targetDir },
+        encoding: "utf8",
+      });
+      assert.equal(startOffRes.status, 0);
+      await assert.rejects(() => fs.stat(path.join(repoWs, "GEMINI.md")));
+
+      execFileSync(
+        process.execPath,
+        [INSTALL_SCRIPT, "config", "--target", targetDir, "--swarm-rules", "on"],
+        { env: baseEnv, encoding: "utf8" },
+      );
       const startRes = spawnSync(process.execPath, [HOOK_SCRIPT], {
         input: JSON.stringify({ cwd: repoWs }),
         env: { ...baseEnv, PLUGIN_ROOT: targetDir },
@@ -477,9 +508,8 @@ describe("swarm-rules workspace GEMINI.md injection", () => {
           { env: baseEnv, encoding: "utf8" },
         ),
       );
-      assert.equal(resetJson.effective.swarmRules, true);
-      assert.equal(resetJson.swarmRulesCleanupNote, undefined);
-      assert.ok((await fs.stat(path.join(repoWs, "GEMINI.md"))).isFile());
+      assert.equal(resetJson.effective.swarmRules, false);
+      await assert.rejects(() => fs.stat(path.join(repoWs, "GEMINI.md")));
 
       // 2. After config --swarm-rules off (persisted in ~/.gemini/cache/agy-fast/config.json),
       //    GEMINI_HOME sessions must also respect swarmRules=off via fallback!

@@ -500,7 +500,7 @@ export function createAgyFastServer(
   let alwaysLoadTools = shouldAlwaysLoadTools(undefined, env);
 
   const server = new McpStdioServer({
-    name: "agy-fast",
+    name: "agy-fast-nyeowsz",
     version: SERVER_VERSION,
     toolDefinitionMeta: () =>
       alwaysLoadTools ? { "anthropic/alwaysLoad": true } : undefined,

@@ -218,8 +218,8 @@ describe("node-path resolution and hook rendering", () => {
   it("round-trips SessionStart hook commands, executes under empty PATH on POSIX, and matches scripts/install.mjs parity", async () => {
     const rawHook = JSON.parse(
       await fs.readFile(path.resolve(process.cwd(), "hooks.json"), "utf8"),
-    ) as { "agy-fast-snapshot": { SessionStart: Array<{ command: string }> } };
-    const originalCmd = rawHook["agy-fast-snapshot"].SessionStart[0]!.command;
+    ) as { "agy-fast-nyeowsz-snapshot": { SessionStart: Array<{ command: string }> } };
+    const originalCmd = rawHook["agy-fast-nyeowsz-snapshot"].SessionStart[0]!.command;
     const args = extractSessionStartNodeArgs(originalCmd);
     assert.ok(args && args.startsWith("-e "));
 

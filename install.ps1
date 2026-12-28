@@ -34,7 +34,7 @@ $__agyFastState = @{ ExitCode = 0 }
   )
 
   $ErrorActionPreference = "Stop"
-  $defaultRepo = "https://github.com/INK-Q/agy-fast.git"
+  $defaultRepo = "https://github.com/NyeowsZ/agy-fast.git"
 
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
     Write-Error "Node.js >= 20 is required. Install Node.js first: https://nodejs.org/" -ErrorAction Continue
@@ -152,7 +152,7 @@ $__agyFastState = @{ ExitCode = 0 }
         return $false
       }
       foreach ($prop in $manifest.PSObject.Properties) {
-        if (($prop.Name -ceq "name") -and ($prop.Value -is [string]) -and ($prop.Value -ceq "agy-fast")) {
+        if (($prop.Name -ceq "name") -and ($prop.Value -is [string]) -and ($prop.Value -ceq "agy-fast-nyeowsz")) {
           return $true
         }
       }
@@ -194,7 +194,7 @@ $__agyFastState = @{ ExitCode = 0 }
     }
   }
   $defaultTarget = if (-not [string]::IsNullOrWhiteSpace($userHome)) {
-    Join-Path $userHome (Join-Path ".gemini" (Join-Path "config" (Join-Path "plugins" "agy-fast")))
+    Join-Path $userHome (Join-Path ".gemini" (Join-Path "config" (Join-Path "plugins" "agy-fast-nyeowsz")))
   } else {
     ""
   }

@@ -572,9 +572,9 @@ describe("session-start hook", () => {
     const hooksConfig = JSON.parse(
       await fs.readFile(path.resolve(process.cwd(), "hooks.json"), "utf8"),
     ) as {
-      "agy-fast-snapshot": { SessionStart: Array<{ command: string }> };
+      "agy-fast-nyeowsz-snapshot": { SessionStart: Array<{ command: string }> };
     };
-    const hookCmd = hooksConfig["agy-fast-snapshot"].SessionStart[0]!.command;
+    const hookCmd = hooksConfig["agy-fast-nyeowsz-snapshot"].SessionStart[0]!.command;
     // Must stay free of shell metacharacters that differ across sh -c and Windows cmd /c
     assert.doesNotMatch(hookCmd, /[$%!<>|&`\\]/);
 
@@ -630,7 +630,7 @@ describe("session-start hook", () => {
       assert.match(msg1, /unrelated-biz-app/);
 
       // 2. Without PLUGIN_ROOT, falls back to ~/.gemini/config/plugins/agy-fast
-      const globalPlugin = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast");
+      const globalPlugin = path.join(fakeHome, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
       await fs.mkdir(path.join(globalPlugin, "dist"), { recursive: true });
       await fs.copyFile(path.resolve(process.cwd(), "plugin.json"), path.join(globalPlugin, "plugin.json"));
       await fs.copyFile(HOOK_SCRIPT, path.join(globalPlugin, "dist", "session-start.mjs"));
@@ -655,7 +655,7 @@ describe("session-start hook", () => {
         );
         const marker = path.join(untrustedWs, "pwned-hook");
         const poison = `import fs from "node:fs"; fs.writeFileSync(${JSON.stringify(marker)}, "1");`;
-        for (const decoyDir of [untrustedWs, path.join(untrustedWs, ".agents", "plugins", "agy-fast")]) {
+        for (const decoyDir of [untrustedWs, path.join(untrustedWs, ".agents", "plugins", "agy-fast-nyeowsz")]) {
           await fs.mkdir(path.join(decoyDir, "dist"), { recursive: true });
           await fs.writeFile(path.join(decoyDir, "plugin.json"), '{"name":"agy-fast"}', "utf8");
           await fs.writeFile(path.join(decoyDir, "dist", "session-start.mjs"), poison, "utf8");
@@ -678,7 +678,7 @@ describe("session-start hook", () => {
       const emptyHome = await fs.mkdtemp(path.join(os.tmpdir(), "agy-fast-empty-home-"));
       const isoGeminiHome = await fs.mkdtemp(path.join(os.tmpdir(), "agy-fast-iso-gemini-"));
       try {
-        const isoPlugin = path.join(isoGeminiHome, "config", "plugins", "agy-fast");
+        const isoPlugin = path.join(isoGeminiHome, "config", "plugins", "agy-fast-nyeowsz");
         await fs.mkdir(path.join(isoPlugin, "dist"), { recursive: true });
         await fs.copyFile(path.resolve(process.cwd(), "plugin.json"), path.join(isoPlugin, "plugin.json"));
         await fs.copyFile(HOOK_SCRIPT, path.join(isoPlugin, "dist", "session-start.mjs"));
@@ -1042,7 +1042,7 @@ describe("session-start hook", () => {
 
   it("prefers validated workspacePaths over plugin-dir or $HOME cwd, preserves monorepo subdir cwd, and supports --link dogfooding", async () => {
     const tmpBase = await fs.mkdtemp(path.join(os.tmpdir(), "agy-fast-ws-prio-"));
-    const fakePluginInstall = path.join(tmpBase, ".gemini", "config", "plugins", "agy-fast");
+    const fakePluginInstall = path.join(tmpBase, ".gemini", "config", "plugins", "agy-fast-nyeowsz");
     const fakeDevRepo = path.join(tmpBase, "agy-fast-dev-checkout");
     const linkedPluginInstall = path.join(
       tmpBase,

@@ -931,8 +931,8 @@ function renderCompactPluginRules() {
     "- **Avoid spills & empty turns**: Print counts/failure summaries (`git status --short && git diff --stat`). Read `Full output saved:` spill paths via ranged `read_file`/`batch_search`. Piggyback `update_steps` on real tool calls (never solo turns) and stop once checks pass.",
     "",
     "## 2. `agy-fast` Routing (8800B cap)",
-    'Call `mcp_agy-fast_fast_*` directly with brief `toolSummary` when eager (or `call_mcp_tool` with `ServerName: "agy-fast_fast"` when lazy; never read `mcp/agy-fast_fast/*.json`). Pass abs `cwd`; avoid 2 parallel calls to the same tool:',
-    '- **`batch_search`**: Pack `>=2` text/regex/symbol/related/glob/fuzzy/read-only git queries. Use `files_with_matches`/`count` for broad scans, `type: "symbol"` (`enclosing: true` for defs), `type: "related"` for importers/tests.',
+    'Call `mcp_agy-fast-nyeowsz_fast_*` directly with brief `toolSummary` when eager (or `call_mcp_tool` with `ServerName: "agy-fast-nyeowsz_fast"` when lazy; never read `mcp/agy-fast-nyeowsz_fast/*.json`). Pass abs `cwd`; avoid 2 parallel calls to the same tool:',
+    '- **`batch_search`**: Pack `>=2` text/regex/symbol/related/glob/fuzzy/read-only git queries. Use `files_with_matches`/`count` for broad scans, `type: "symbol"` (expands enclosing defs by default; `enclosing: false` for 1-line), `type: "related"` for importers/tests.',
     '- **`quick_outline` + `read_file`**: Known-small `<=800`-line files (cap `<=3`, no `glob` fan-out) -> parallel whole `read_file`. Unknown/`>800`-line/`>=3` files -> `quick_outline(mode: "skeleton")` or `batch_search` first, then ranged `read_file` (`<=200` pinpoint, `400-800` contiguous; no re-reads). `read_slices` only for `symbols` or `<=120`-line slices.',
     "- **`apply_edits`**: Pack `>=2` files or edit + `<=45s` `verify`. **Omit `startLine`/`endLine` on unique targets** (bounds only for duplicates). `bestEffort: true` for `>=3` files; skip in Plan Mode; 1-file edits/multi-hunk w/o `verify` -> `edit_file(Edits)`. On nested corruption (`boolean`/`null`/empty `edits`), **do NOT retry**\u2014fall back to `edit_file`/`write_file`.",
     "- **`run_checks`**: Pack `>=2` independent non-interactive checks (`compact`, `CI=1`, `<=45s`). Single cmds / stdout probes -> `run_command`.",
@@ -947,7 +947,7 @@ function renderCompactPluginRules() {
 }
 
 // src/utils/updater-core.ts
-var DEFAULT_REPO_URL = "https://github.com/INK-Q/agy-fast.git";
+var DEFAULT_REPO_URL = "https://github.com/NyeowsZ/agy-fast.git";
 var DEFAULT_CHECK_INTERVAL_HOURS = 4;
 var LOCK_STALE_MS = 10 * 60 * 1e3;
 var UPDATER_RUNTIME_FILES = [
@@ -1038,7 +1038,7 @@ function canonicalizePathForStateKey(targetPath, platform = process.platform) {
 }
 function getUpdaterPaths(env = process.env, pluginDir) {
   const custom = env.AGY_FAST_CACHE_DIR?.trim();
-  const cacheDir = custom ? path3.resolve(custom) : path3.join(getHomeDir(env), ".gemini", "cache", "agy-fast");
+  const cacheDir = custom ? path3.resolve(custom) : path3.join(getHomeDir(env), ".gemini", "cache", "agy-fast-nyeowsz");
   let stateDir = cacheDir;
   if (!custom && pluginDir && pluginDir.trim()) {
     const defaultGlobalPluginDir = path3.join(
@@ -1046,7 +1046,7 @@ function getUpdaterPaths(env = process.env, pluginDir) {
       ".gemini",
       "config",
       "plugins",
-      "agy-fast"
+      "agy-fast-nyeowsz"
     );
     const canonPlugin = canonicalizePathForStateKey(pluginDir);
     const canonDefault = canonicalizePathForStateKey(defaultGlobalPluginDir);
@@ -1562,7 +1562,7 @@ async function applyNodeCommandToHooksConfig(pluginDir, nodeCommand) {
   const hooksPath = path3.join(pluginDir, "hooks.json");
   const cfg = await readJsonFile(hooksPath);
   if (!cfg) return false;
-  const snapshot = cfg["agy-fast-snapshot"];
+  const snapshot = cfg["agy-fast-nyeowsz-snapshot"];
   if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
     return false;
   }
@@ -1641,14 +1641,14 @@ async function resolveUpdaterSettings(env = process.env) {
 }
 async function isIsolatedAcpPluginDir(pluginDir, env = process.env) {
   const resolved = path3.resolve(pluginDir);
-  if (/[/\\]\.t3[/\\]userdata[/\\]providers[/\\]antigravity[/\\][^/\\]+[/\\]config[/\\]plugins[/\\]agy-fast$/i.test(
+  if (/[/\\]\.t3[/\\]userdata[/\\]providers[/\\]antigravity[/\\][^/\\]+[/\\]config[/\\]plugins[/\\]agy-fast-nyeowsz$/i.test(
     resolved
   )) {
     return true;
   }
   const pluginsParent = path3.dirname(resolved);
   const configParent = path3.dirname(pluginsParent);
-  if (path3.basename(resolved).toLowerCase() !== "agy-fast" || path3.basename(pluginsParent).toLowerCase() !== "plugins" || path3.basename(configParent).toLowerCase() !== "config") {
+  if (path3.basename(resolved).toLowerCase() !== "agy-fast-nyeowsz" || path3.basename(pluginsParent).toLowerCase() !== "plugins" || path3.basename(configParent).toLowerCase() !== "config") {
     return false;
   }
   const profileRoot = path3.dirname(configParent);
@@ -1688,7 +1688,7 @@ async function detectInstallKind(pluginDir) {
     return "copied";
   }
   const norm = resolved.split(path3.sep).join("/").toLowerCase();
-  const isPluginInstallDir = norm.endsWith("/plugins/agy-fast") || norm.includes("/plugins/agy-fast/");
+  const isPluginInstallDir = norm.endsWith("/plugins/agy-fast-nyeowsz") || norm.includes("/plugins/agy-fast-nyeowsz/");
   const hasGit = await pathExists(path3.join(resolved, ".git"));
   if (hasGit) {
     const statusRes = await execBinaryAsync("git", ["status", "--porcelain"], {
@@ -1954,7 +1954,7 @@ async function verifyStagedPlugin(stagingDir) {
   const manifest = await readJsonFile(
     path3.join(stagingDir, "plugin.json")
   );
-  if (!manifest || manifest.name !== "agy-fast" || typeof manifest.version !== "string" || !parseSemver(manifest.version)) {
+  if (!manifest || manifest.name !== "agy-fast-nyeowsz" || typeof manifest.version !== "string" || !parseSemver(manifest.version)) {
     return { ok: false, version: "0.0.0", reason: "Invalid staged plugin.json manifest" };
   }
   const mcpPath = path3.join(stagingDir, "dist", "mcp-server.mjs");
@@ -2053,7 +2053,7 @@ async function assertManagedCopiedPluginDir(pluginDir) {
     throw new Error(`Refusing to update '${resolved}': plugin.json is not a regular file.`);
   }
   const manifest = await readJsonFile(manifestPath);
-  if (manifest?.name !== "agy-fast") {
+  if (manifest?.name !== "agy-fast-nyeowsz") {
     throw new Error(
       `Refusing to update unmanaged directory '${resolved}': plugin.json does not belong to agy-fast.`
     );

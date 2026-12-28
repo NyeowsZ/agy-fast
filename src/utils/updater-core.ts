@@ -17,8 +17,8 @@ import {
   type RulesProfile,
 } from "./rules-profile.js";
 
-export const DEFAULT_REPO_URL = "https://github.com/INK-Q/agy-fast.git";
-export const DEFAULT_GITHUB_SLUG = "INK-Q/agy-fast";
+export const DEFAULT_REPO_URL = "https://github.com/NyeowsZ/agy-fast.git";
+export const DEFAULT_GITHUB_SLUG = "NyeowsZ/agy-fast";
 export const DEFAULT_CHECK_INTERVAL_HOURS = 4;
 export const LOCK_STALE_MS = 10 * 60 * 1000;
 
@@ -250,7 +250,7 @@ export function getUpdaterPaths(
   const custom = env.AGY_FAST_CACHE_DIR?.trim();
   const cacheDir = custom
     ? path.resolve(custom)
-    : path.join(getHomeDir(env), ".gemini", "cache", "agy-fast");
+    : path.join(getHomeDir(env), ".gemini", "cache", "agy-fast-nyeowsz");
   let stateDir = cacheDir;
   if (!custom && pluginDir && pluginDir.trim()) {
     const defaultGlobalPluginDir = path.join(
@@ -258,7 +258,7 @@ export function getUpdaterPaths(
       ".gemini",
       "config",
       "plugins",
-      "agy-fast",
+      "agy-fast-nyeowsz",
     );
     const canonPlugin = canonicalizePathForStateKey(pluginDir);
     const canonDefault = canonicalizePathForStateKey(defaultGlobalPluginDir);
@@ -926,7 +926,7 @@ export async function applyNodeCommandToHooksConfig(
   const hooksPath = path.join(pluginDir, "hooks.json");
   const cfg = await readJsonFile<Record<string, unknown>>(hooksPath);
   if (!cfg) return false;
-  const snapshot = cfg["agy-fast-snapshot"];
+  const snapshot = cfg["agy-fast-nyeowsz-snapshot"];
   if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) {
     return false;
   }
@@ -1028,7 +1028,7 @@ export async function isIsolatedAcpPluginDir(
 ): Promise<boolean> {
   const resolved = path.resolve(pluginDir);
   if (
-    /[/\\]\.t3[/\\]userdata[/\\]providers[/\\]antigravity[/\\][^/\\]+[/\\]config[/\\]plugins[/\\]agy-fast$/i.test(
+    /[/\\]\.t3[/\\]userdata[/\\]providers[/\\]antigravity[/\\][^/\\]+[/\\]config[/\\]plugins[/\\]agy-fast-nyeowsz$/i.test(
       resolved,
     )
   ) {
@@ -1037,7 +1037,7 @@ export async function isIsolatedAcpPluginDir(
   const pluginsParent = path.dirname(resolved);
   const configParent = path.dirname(pluginsParent);
   if (
-    path.basename(resolved).toLowerCase() !== "agy-fast" ||
+    path.basename(resolved).toLowerCase() !== "agy-fast-nyeowsz" ||
     path.basename(pluginsParent).toLowerCase() !== "plugins" ||
     path.basename(configParent).toLowerCase() !== "config"
   ) {
@@ -1184,7 +1184,7 @@ export async function detectInstallKind(pluginDir: string): Promise<InstallKind>
 
   const norm = resolved.split(path.sep).join("/").toLowerCase();
   const isPluginInstallDir =
-    norm.endsWith("/plugins/agy-fast") || norm.includes("/plugins/agy-fast/");
+    norm.endsWith("/plugins/agy-fast-nyeowsz") || norm.includes("/plugins/agy-fast-nyeowsz/");
 
   const hasGit = await pathExists(path.join(resolved, ".git"));
   if (hasGit) {
@@ -1528,7 +1528,7 @@ export async function verifyStagedPlugin(stagingDir: string): Promise<{
   );
   if (
     !manifest ||
-    manifest.name !== "agy-fast" ||
+    manifest.name !== "agy-fast-nyeowsz" ||
     typeof manifest.version !== "string" ||
     !parseSemver(manifest.version)
   ) {
@@ -1640,7 +1640,7 @@ async function assertManagedCopiedPluginDir(pluginDir: string): Promise<void> {
     throw new Error(`Refusing to update '${resolved}': plugin.json is not a regular file.`);
   }
   const manifest = await readJsonFile<{ name?: unknown }>(manifestPath);
-  if (manifest?.name !== "agy-fast") {
+  if (manifest?.name !== "agy-fast-nyeowsz") {
     throw new Error(
       `Refusing to update unmanaged directory '${resolved}': plugin.json does not belong to agy-fast.`,
     );

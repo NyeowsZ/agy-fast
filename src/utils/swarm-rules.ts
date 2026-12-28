@@ -164,14 +164,14 @@ function resolveCachePaths(
     if (hasUnsafeControlChars(geminiHome)) return null;
     const base = path.resolve(geminiHome);
     const cacheParent = path.join(base, "cache");
-    const cacheDir = path.join(cacheParent, "agy-fast");
+    const cacheDir = path.join(cacheParent, "agy-fast-nyeowsz");
     return { cacheDir, strictDirs: [base, cacheParent, cacheDir] };
   }
   const home = getPrivateHomeDir(env, platform);
   if (!home || hasUnsafeControlChars(home)) return null;
   const base = path.join(path.resolve(home), ".gemini");
   const cacheParent = path.join(base, "cache");
-  const cacheDir = path.join(cacheParent, "agy-fast");
+  const cacheDir = path.join(cacheParent, "agy-fast-nyeowsz");
   return { cacheDir, strictDirs: [cacheParent, cacheDir] };
 }
 
@@ -218,7 +218,7 @@ function resolveDefaultGeminiCachePaths(
   if (!home || hasUnsafeControlChars(home)) return null;
   const base = path.join(path.resolve(home), ".gemini");
   const cacheParent = path.join(base, "cache");
-  const cacheDir = path.join(cacheParent, "agy-fast");
+  const cacheDir = path.join(cacheParent, "agy-fast-nyeowsz");
   return { cacheDir, strictDirs: [cacheParent, cacheDir] };
 }
 
@@ -318,7 +318,7 @@ export function isSwarmRulesEnabled(
     if (DISABLED_VALUES.has(rawEnv)) return false;
   }
   const cfgVal = readSafeSwarmRulesFlag(env, platform);
-  return cfgVal !== null ? cfgVal : true;
+  return cfgVal !== null ? cfgVal : false;
 }
 
 function isExecutableBinOnPath(

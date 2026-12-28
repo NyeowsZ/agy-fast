@@ -1140,7 +1140,7 @@ describe("installer --bin-shim", () => {
     assert.equal(projUpdateUpToDate.status, 0, projUpdateUpToDate.stderr);
 
     // Trigger an actual update (parsed.status === "updated") so runUpdate executes runDoctor
-    const projManifestPath = path.join(projDir, ".agents", "plugins", "agy-fast", "plugin.json");
+    const projManifestPath = path.join(projDir, ".agents", "plugins", "agy-fast-nyeowsz", "plugin.json");
     const projManifest = JSON.parse(await fs.readFile(projManifestPath, "utf8")) as Record<
       string,
       unknown
@@ -1438,7 +1438,7 @@ describe("installer --bin-shim", () => {
       );
       assert.equal(pipeSearch.status, 0, pipeSearch.stderr + pipeSearch.stdout);
       assert.match(pipeSearch.stdout, /SRC=.*agy-fast-mcp\.ps1/i);
-      assert.match(pipeSearch.stdout, /"name": "agy-fast"/);
+      assert.match(pipeSearch.stdout, /"name": "agy-fast-nyeowsz"/);
       assert.match(pipeSearch.stdout, /"version":/);
 
       // Verify piped stdin works through .ps1
@@ -1449,7 +1449,7 @@ describe("installer --bin-shim", () => {
         `'${stdinPayload.replace(/'/g, "''")}' | agy-fast-mcp --cli search --stdin; exit $LASTEXITCODE`,
       );
       assert.equal(stdinTest.status, 0, stdinTest.stderr + stdinTest.stdout);
-      assert.match(stdinTest.stdout, /"name": "agy-fast"/);
+      assert.match(stdinTest.stdout, /"name": "agy-fast-nyeowsz"/);
 
       // Verify non-zero exit code propagates cleanly
       const badExit = runPs("agy-fast-mcp --cli --no-such-flag-xyz; exit $LASTEXITCODE");

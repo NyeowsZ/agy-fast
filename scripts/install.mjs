@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
-const PLUGIN_NAME = "agy-fast";
+const PLUGIN_NAME = "agy-fast-nyeowsz";
 const EXPECTED_MCP_TOOLS = [
   "batch_search",
   "apply_edits",
@@ -47,7 +47,7 @@ const SWARM_RULES_EXCLUDE_START = "# agy-fast:swarm-cli:start";
 const SWARM_RULES_EXCLUDE_END = "# agy-fast:swarm-cli:end";
 const SWARM_RULES_STATE_FILENAME = "swarm-rules-state.json";
 const STAGING_DIR_RE = /^staging-\d+-\d+$/;
-const DEFAULT_REPO_URL = "https://github.com/INK-Q/agy-fast.git";
+const DEFAULT_REPO_URL = "https://github.com/NyeowsZ/agy-fast.git";
 const DEFAULT_CHECK_INTERVAL_HOURS = 4;
 const CONTROL_CHAR_RE = /[\0\r\n]/;
 const REPO_RESET_TOKENS = new Set(["default", "none", "clear", "reset"]);
@@ -973,11 +973,11 @@ function resolveEffectiveConfig(cfg = {}, env = process.env) {
     toolLoading: envToolLoading || savedToolLoading || "eager",
     toolProfile: effectiveToolProfile,
     ...(effectiveTools ? { tools: effectiveTools } : {}),
-    rulesProfile: envRulesProfile || savedRulesProfile || "default",
+    rulesProfile: envRulesProfile || savedRulesProfile || "compact",
     ...(envNodePath || savedNodePath ? { nodePath: envNodePath || savedNodePath } : {}),
     spill: envSpill !== null ? envSpill : savedSpill !== null ? savedSpill : true,
     swarmRules:
-      envSwarmRules !== null ? envSwarmRules : savedSwarmRules !== null ? savedSwarmRules : true,
+      envSwarmRules !== null ? envSwarmRules : savedSwarmRules !== null ? savedSwarmRules : false,
   };
 
   const envOverrides = {};
@@ -1681,7 +1681,7 @@ Commands:
   mcp          Start standalone MCP stdio server (forwards extra args)
 
 Options (all value flags accept both '--flag value' and '--flag=value'):
-  --project [dir]               Install/update <dir>/.agents/plugins/agy-fast
+  --project [dir]               Install/update <dir>/.agents/plugins/agy-fast-nyeowsz
   --target <dir>                Use a custom plugin directory
   --link                        (install) Create a symlink to this repository (dev mode)
   --bin-shim                    (install, update) Expose agy-fast & agy-fast-mcp in an existing user PATH dir (e.g. ~/.local/bin)
@@ -3427,7 +3427,7 @@ async function applyNodeCommandToCopiedHooks(pluginDir, nodeCommand) {
   if (reason) return { applied: false, reason };
   const hooksPath = path.join(pluginDir, "hooks.json");
   const cfg = await readJsonSafe(hooksPath);
-  const sessionStart = cfg?.["agy-fast-snapshot"]?.SessionStart;
+  const sessionStart = cfg?.["agy-fast-nyeowsz-snapshot"]?.SessionStart;
   if (!Array.isArray(sessionStart) || sessionStart.length === 0) {
     return { applied: false, reason: "invalid-hooks-config" };
   }
@@ -5183,7 +5183,7 @@ async function runDoctor(targetDir, quiet = false, doctorOpts = {}) {
 
   let hookCheck = { durationMs: null, bytes: 0 };
   let hookNodeMissing = "";
-  const hookCmd = installedHooksCfg?.["agy-fast-snapshot"]?.SessionStart?.[0]?.command;
+  const hookCmd = installedHooksCfg?.["agy-fast-nyeowsz-snapshot"]?.SessionStart?.[0]?.command;
   const pinnedHookNode = typeof hookCmd === "string" ? extractPinnedHookNodePath(hookCmd) : null;
   try {
     const hookStat = await fs.stat(hookPath);
@@ -6294,7 +6294,7 @@ async function runInstall(opts) {
     console.log("");
     console.log("Installation complete. Next steps:");
     console.log("  - Antigravity CLI (agy)    : Start a new session to activate agy-fast.");
-    console.log("  - Antigravity Desktop / IDE: Open Customizations -> Installed and ensure 'agy-fast' is enabled.");
+    console.log("  - Antigravity Desktop / IDE: Open Customizations -> Installed and ensure 'agy-fast-nyeowsz' is enabled.");
     if (isolatedTargets.length > 0) {
       console.log(
         `  - T3 Code / ACP (${isolatedTargets.length})        : Start a new thread (or reload provider) to activate agy-fast.`,
@@ -6856,7 +6856,7 @@ async function runUpdate(opts) {
       existingCommand,
     }).command;
     const existingHooks = await readJsonSafe(path.join(resolvedDst, "hooks.json"));
-    const existingHookCmd = existingHooks?.["agy-fast-snapshot"]?.SessionStart?.[0]?.command;
+    const existingHookCmd = existingHooks?.["agy-fast-nyeowsz-snapshot"]?.SessionStart?.[0]?.command;
     const existingMcpCmd =
       typeof existingMcp?.mcpServers?.fast?.command === "string"
         ? existingMcp.mcpServers.fast.command.trim()
